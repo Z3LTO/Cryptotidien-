@@ -401,7 +401,7 @@ footer a{color:var(--mist)}footer a:hover{color:var(--gold)}footer nav{display:f
     <div class="offer">
       <div class="glass">
         <span class="tag">Abonnement mensuel</span>
-        <div class="price"><b>6,99 €</b><span>/ mois</span></div>
+        <div class="price"><b>2,99 €</b><span>/ mois</span></div>
         <p class="fine">Sans engagement, résiliable à tout moment.</p>
         <ul class="incl">
           <li><span><b>L'édition du matin, dès 7 h 30</b> : tableau de bord d'indicateurs, analyse du jour et agenda.</span></li>
@@ -559,7 +559,7 @@ function subscribe(){if(PUBLIC)return;const u=getU();
   if(!u){openModal(`<span class="tag">Étape 1 sur 2</span><h3 id="mTitle">Crée ton compte</h3>${signupForm('m')}`);bindSignup('m',subscribe);return;}
   if(u.premium){location.hash='premium';closeModal();return;}
   openModal(`<span class="tag">Étape 2 sur 2</span><h3 id="mTitle">Cryptotidien+</h3>
-    <div><div class="line"><span>Abonnement mensuel</span><b>6,99 € / mois</b></div><div class="line"><span>Engagement</span><b>Aucun</b></div><div class="line" style="border:0"><span>Compte</span><b>${esc(u.email)}</b></div></div>
+    <div><div class="line"><span>Abonnement mensuel</span><b>2,99 € / mois</b></div><div class="line"><span>Engagement</span><b>Aucun</b></div><div class="line" style="border:0"><span>Compte</span><b>${esc(u.email)}</b></div></div>
     <p class="demo">Démo : le paiement en ligne n'est pas encore branché, aucun paiement ne t'est demandé. Le bouton active l'accès sur cet appareil pour tester l'espace abonné.</p>
     <button class="btn lime" id="mGo">Activer l'accès (démo)</button>`);
   $('mGo').onclick=()=>{setU({...getU(),premium:true,premiumSince:new Date().toISOString()});closeModal();toast('Accès Cryptotidien+ activé');location.hash='premium';};}
@@ -617,16 +617,16 @@ function renderHome(){const u=getU();const prem=!!(u&&u.premium);document.body.c
     $('hLead').textContent="Chaque matin, on lit tout, on recoupe et on résume l'actu crypto en 4 infos claires. Zéro hype, zéro promesse de gains.";}
   $('heroCta').innerHTML=u&&u.premium?`<a class="btn lime" href="#dash">Mes indicateurs</a><a class="btn ghost" href="#premium">Ma leçon du jour</a><button class="btn ghost" data-logout>Se déconnecter</button>`
     :`<a class="btn lime" href="#resume">Les actus du jour</a><a class="btn ghost" href="https://www.instagram.com/cryptotidien/" target="_blank" rel="noopener">Suivre sur Instagram</a>`;
-  $('offerCta').innerHTML=u&&u.premium?`<a class="btn lime" href="#premium">Accéder à mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 6,99 € / mois</button>`;
+  $('offerCta').innerHTML=u&&u.premium?`<a class="btn lime" href="#premium">Accéder à mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`;
   $('monthsHome').innerHTML=monthsHTML(u);
   const s=$('signupHome');
   if(u){s.innerHTML=`<div class="side"><span class="tag ${u.premium?'':'free'}" style="align-self:flex-start">${u.premium?'Abonné Cryptotidien+':'Compte gratuit'}</span><h2>Content de te revoir, ${esc(u.prenom)}.</h2><p class="lead">${u.premium?'Ta leçon du jour et son quiz t\'attendent dans ton espace abonné.':'Passe à Cryptotidien+ pour ton tableau de bord du matin, une leçon par jour, les outils exclusifs et ton parcours sur 6 mois.'}</p></div>
-    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">${u.premium?`<a class="btn lime" href="#premium">Ouvrir mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 6,99 € / mois</button>`}<a class="btn ghost" href="#compte">Mon compte</a>${u.premium?'':'<button class="btn demoBtn sm" data-demo>⚡ Accès démo abonné</button>'}</div>`;}
+    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">${u.premium?`<a class="btn lime" href="#premium">Ouvrir mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`}<a class="btn ghost" href="#compte">Mon compte</a>${u.premium?'':'<button class="btn demoBtn sm" data-demo>⚡ Accès démo abonné</button>'}</div>`;}
   else{s.innerHTML=`<div class="side"><span class="eyebrow">Gratuit</span><h2>Crée ton compte.</h2><p class="lead">Le résumé chaque matin, le simulateur et le lexique. Tu pourras passer à Cryptotidien+ quand tu veux.</p></div><div>${signupForm('h')}<div class="demoWrap"><button class="btn demoBtn sm" data-demo>⚡ Accès démo abonné</button></div></div>`;bindSignup('h');}
 }
 function renderActus(){$('acDate').textContent='Édition du '+dateLong;$('acTitle').textContent=ED.titre;$('acIntro').textContent=ED.intro;$('acNums').innerHTML=numsHTML();
   $('acArts').innerHTML=ED.articles.map(artHTML).join('');$('acFoT').textContent=ED.formation.titre;$('acFoX').textContent=ED.formation.texte;$('acWarn').textContent=ED.avertissement;
-  const u=getU();$('acCta').innerHTML=PUBLIC?`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>L'actu crypto chaque matin</h3><p class="fine" style="margin-top:6px">Le résumé du jour aussi en carrousel sur Instagram et en vidéo courte sur YouTube.</p></div><a class="btn lime" href="https://www.instagram.com/cryptotidien/" target="_blank" rel="noopener">Suivre @cryptotidien</a></div>`:u&&u.premium?`<a class="btn lime" href="#premium">L'analyse et la leçon du jour →</a>`:`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>Va plus loin avec Cryptotidien+</h3><p class="fine" style="margin-top:6px">Indicateurs, analyse, leçon du jour et outils exclusifs. 6,99 € / mois.</p></div><button class="btn lime" data-sub>Je m'abonne</button></div>`;}
+  const u=getU();$('acCta').innerHTML=PUBLIC?`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>L'actu crypto chaque matin</h3><p class="fine" style="margin-top:6px">Le résumé du jour aussi en carrousel sur Instagram et en vidéo courte sur YouTube.</p></div><a class="btn lime" href="https://www.instagram.com/cryptotidien/" target="_blank" rel="noopener">Suivre @cryptotidien</a></div>`:u&&u.premium?`<a class="btn lime" href="#premium">L'analyse et la leçon du jour →</a>`:`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>Va plus loin avec Cryptotidien+</h3><p class="fine" style="margin-top:6px">Indicateurs, analyse, leçon du jour et outils exclusifs. 2,99 € / mois.</p></div><button class="btn lime" data-sub>Je m'abonne</button></div>`;}
 
 let qi=0,score=0;
 function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&&(u.done||[]).includes(ED.date);
@@ -648,7 +648,7 @@ function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&
   </div>`;
   if(on){$('prTitle').textContent=`Bonjour ${u.prenom}, voici ton édition complète`;$('prBody').innerHTML=body;qi=0;score=0;quiz();progress();}
   else{$('prTitle').textContent="L'édition complète";
-    $('prBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Les indicateurs du matin, l'analyse, la leçon et son quiz, les outils exclusifs et ton parcours de 6 mois.</p><div class="price" style="margin:0"><b style="font-size:40px">6,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;}
+    $('prBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Les indicateurs du matin, l'analyse, la leçon et son quiz, les outils exclusifs et ton parcours de 6 mois.</p><div class="price" style="margin:0"><b style="font-size:40px">2,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;}
 }
 function progress(){const u=getU();const n=(u.done||[]).length;$('progBar').style.width=Math.min(100,n/180*100)+'%';$('progTxt').textContent=`${n} leçon${n>1?'s':''} validée${n>1?'s':''} sur 180 · mois 1 : ${MONTHS[0]}`;}
 function quiz(){const Q=PREMIUM.lecon.quiz,b=$('quizBox');if(!b)return;
@@ -666,7 +666,7 @@ function renderCompte(){const u=getU(),el=$('acct');
   const since=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});const n=(u.done||[]).length;
   el.innerHTML=`<div class="head"><div class="eyebrow">Mon compte</div><h2>${esc(u.prenom)}</h2><p class="lead">${esc(u.email)}</p></div>
   <div class="pgrid"><div class="glass">
-    <div class="line"><span>Formule</span><b>${u.premium?'Cryptotidien+ · 6,99 € / mois':'Gratuit'}</b></div>
+    <div class="line"><span>Formule</span><b>${u.premium?'Cryptotidien+ · 2,99 € / mois':'Gratuit'}</b></div>
     <div class="line"><span>Membre depuis</span><b>${since(u.since)}</b></div>
     <div class="line" style="border:0"><span>Leçons validées</span><b>${n}</b></div>
     <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a><button class="btn ghost" id="unsub">Résilier (démo)</button>`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button></div>
@@ -699,7 +699,7 @@ function renderOutils(){const u=getU(),on=u&&u.premium,P=IND.prix,eu=P.BTC/P.EUR
     <div class="verdict ok" id="scV"></div>
     <p class="fine">Vérifie toujours une plateforme sur la liste blanche et la liste noire de l'AMF (amf-france.org) avant d'envoyer de l'argent.</p></div>
   </div>`;
-  if(!on){$('otBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Convertisseur, prix de revient, estimation d'impôt et détecteur d'arnaque, mis à jour avec les cours de chaque matin.</p><div class="price" style="margin:0"><b style="font-size:40px">6,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;return;}
+  if(!on){$('otBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Convertisseur, prix de revient, estimation d'impôt et détecteur d'arnaque, mis à jour avec les cours de chaque matin.</p><div class="price" style="margin:0"><b style="font-size:40px">2,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;return;}
   $('otBody').innerHTML=body;
   // converter
   const rate={BTC:eu,ETH:P.ETH/P.EURUSD,EUR:1,USD:1/P.EURUSD};

@@ -300,7 +300,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:1000px){.dgrid{grid-template-columns:repeat(2,1fr)}.dday{grid-template-columns:1fr}}
 @media (max-width:560px){.dgrid{grid-template-columns:1fr}.ind.big,.ind.wide,.ind.full{grid-column:auto;grid-row:auto}.ind b{font-size:26px}.fg svg{width:180px}}
 
-/* DEMO ONLY */.demoBtn{background:transparent;border:1.5px dashed #FF9F5A;color:#FFB47A}.demoBtn:hover{background:rgba(255,159,90,.1)}.demoWrap{margin-top:14px}.menu .demoBtn{width:100%;justify-content:center}
 
 /* ---- Outils ---- */
 .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -329,7 +328,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (max-width:480px){.tin{grid-template-columns:1fr}.dtools{grid-template-columns:1fr}}
 .menu .logoutBtn{width:100%;justify-content:center;margin-top:6px}
 /* Version publique : l'offre abonné n'est pas encore ouverte */
-body:not(.owner) #offre,body:not(.owner) #inscription,body:not(.owner) .demoBtn,body:not(.owner) .demoWrap{display:none!important}body:not(.owner) #dash{display:none!important}
+body:not(.owner) #offre,body:not(.owner) #inscription{display:none!important}body:not(.owner) #dash{display:none!important}
 footer a{color:var(--mist)}footer a:hover{color:var(--gold)}footer nav{display:flex;gap:16px;flex-wrap:wrap}
 </style>
 </head>
@@ -506,9 +505,14 @@ footer a{color:var(--mist)}footer a:hover{color:var(--gold)}footer nav{display:f
 <div class="toast" id="toast" role="status"></div>
 
 <script src="edition.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 const CT=window.CT_EDITION;if(!CT)document.body.insertAdjacentHTML('afterbegin','<p style="padding:90px 20px 0;text-align:center">L\'édition du jour n\'a pas pu être chargée. Recharge la page.</p>');
-const {ED,IND,BRIEF,PREMIUM}=CT||{};
+const {ED,IND,BRIEF}=CT||{};
+// Contenu abonné : lu dans Supabase (tables ct_editions et ct_lecons, réservées aux abonnés). En attendant, un modèle vide.
+const VIDE={analyse:{titre:"L'analyse du jour",ps:["Réservée aux abonnés Cryptotidien+.","Réservée aux abonnés Cryptotidien+."]},agenda:[["Cette semaine","Les rendez-vous qui comptent."],["Ensuite","Les rendez-vous qui comptent."]],
+  lecon:{id:'',mois:1,titre:"La leçon du jour",points:[["Une minute par jour","Les points essentiels d'une notion crypto."]],quiz:[0,1,2].map(()=>({q:'…',o:['…','…','…'],a:0,e:''}))}};
+let PREMIUM=VIDE,LECONS=[],RANG=0;const NB_LECONS=30;
 const LEX=[
  ["Blockchain","Un registre public partagé. Les transactions sont regroupées en blocs, chacun lié au précédent : modifier un ancien bloc casserait toute la chaîne."],
  ["Wallet","Un portefeuille qui garde tes clés privées. Celui qui détient les clés contrôle les cryptos : perds-les, et personne ne peut te les rendre."],
@@ -528,29 +532,54 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 
 // ---------- Demo account, kept on this device only ----------
 let mem=null;
+const SB=window.supabase?window.supabase.createClient('https://cxdcmaguipvztmctxkkh.supabase.co','sb_publishable_hRiEUv_4zV-tsojFGQTfMw_yaF0acgF'):null;
+// shortcut: l'offre reste réservée au mode propriétaire tant que Stripe est en mode test ; passer OUVERT à true au passage en mode réel.
+const OUVERT=false;
 // Mode propriétaire : ouvrir une fois le site avec le lien secret #proprio-49a574b77bd6 active la version complète (abonné + démo) sur CET appareil uniquement.
 const OWNER_KEY='ct-owner';
 (()=>{try{if(location.hash==='#proprio-49a574b77bd6'){localStorage.setItem(OWNER_KEY,'1');history.replaceState(null,'',location.pathname);}
   if(location.hash==='#proprio-off'){localStorage.removeItem(OWNER_KEY);history.replaceState(null,'',location.pathname);}}catch(e){}})();
 const OWNER=(()=>{try{return localStorage.getItem(OWNER_KEY)==='1';}catch(e){return false;}})();
-const PUBLIC=!OWNER;
-document.body.classList.toggle('owner',OWNER);
-const getU=()=>{if(PUBLIC)return null;try{const v=localStorage.getItem('ct-user');if(v)return JSON.parse(v);}catch(e){}return mem;};
-const setU=(v,silent)=>{mem=v;try{v?localStorage.setItem('ct-user',JSON.stringify(v)):localStorage.removeItem('ct-user');}catch(e){}silent?renderMenu(page):refresh();};
+const PUBLIC=!OWNER&&!OUVERT;
+document.body.classList.toggle('owner',!PUBLIC);
+const getU=()=>PUBLIC?null:mem;
+// shortcut: les leçons faites sont gardées sur l'appareil ; à passer dans Supabase si les abonnés changent souvent d'appareil.
+const doneKey=id=>'ct-done-'+id;
+const setU=(v,silent)=>{if(!v){mem=null;if(SB)SB.auth.signOut();}else{mem=v;try{localStorage.setItem(doneKey(v.id),JSON.stringify(v.done||[]));}catch(e){}}silent?renderMenu(page):refresh();};
+const jour=d=>{const x=new Date(d);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate());};
+async function chargerPremium(a){
+  const [ed,le]=await Promise.all([SB.from('ct_editions').select('premium').eq('date',ED.date).maybeSingle(),SB.from('ct_lecons').select('id,mois,ordre,data').order('mois').order('ordre')]);
+  LECONS=(le.data||[]).map(r=>({...r.data,id:r.id,mois:r.mois}));
+  // Parcours personnel : leçon 1 le jour du premier paiement, puis une de plus chaque jour.
+  RANG=Math.max(1,Math.min(LECONS.length,Math.floor((jour(Date.now())-jour(a.debut||Date.now()))/864e5)+1));
+  PREMIUM={analyse:ed.data?.premium?.analyse||{titre:"L'analyse du jour arrive",ps:["L'édition abonné est publiée chaque matin vers 6 h 30. Reviens un peu plus tard."]},
+    agenda:ed.data?.premium?.agenda?.length>1?ed.data.premium.agenda:VIDE.agenda,
+    lecon:LECONS[RANG-1]||{...VIDE.lecon,titre:'Ta première leçon arrive demain matin'}};}
+async function charger(){if(!SB){mem=null;refresh();return;}
+  const {data:{session}}=await SB.auth.getSession();
+  if(!session){mem=null;PREMIUM=VIDE;refresh();return;}
+  const us=session.user,{data:a}=await SB.from('ct_abonnes').select('*').eq('user_id',us.id).maybeSingle();
+  const premium=!!a&&['active','trialing','past_due'].includes(a.statut);
+  let done=[];try{done=JSON.parse(localStorage.getItem(doneKey(us.id))||'[]');}catch(e){}
+  mem={id:us.id,prenom:us.user_metadata?.prenom||us.email.split('@')[0],email:us.email,premium,since:us.created_at,done,abo:a||{}};
+  if(premium)await chargerPremium(a);else PREMIUM=VIDE;
+  refresh();}
 
 function signupForm(prefix){return `<form class="form" id="${prefix}Form" novalidate>
   <label for="${prefix}Prenom">Prénom<input type="text" id="${prefix}Prenom" autocomplete="given-name" required></label>
   <label for="${prefix}Email">Email<input type="email" id="${prefix}Email" autocomplete="email" required></label>
   <p class="err" id="${prefix}Err" hidden></p>
-  <button class="btn lime" type="submit">Créer mon compte gratuit</button>
-  <p class="demo">Version de démonstration : ton compte est enregistré sur cet appareil uniquement.</p></form>`;}
+  <button class="btn lime" type="submit">Recevoir mon lien de connexion</button>
+  <p class="fine" style="margin:0">Pas de mot de passe : on t'envoie un lien par mail. Il sert aussi à te reconnecter.</p></form>`;}
 function bindSignup(prefix,then){const f=$(prefix+'Form');if(!f)return;f.onsubmit=e=>{e.preventDefault();
   const p=$(prefix+'Prenom').value.trim(),m=$(prefix+'Email').value.trim(),er=$(prefix+'Err');
   if(!p){er.hidden=false;er.textContent='Indique ton prénom.';$(prefix+'Prenom').focus();return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){er.hidden=false;er.textContent='Cette adresse email ne semble pas valide. Vérifie-la.';$(prefix+'Email').focus();return;}
-  setU({prenom:p,email:m,premium:false,since:new Date().toISOString(),done:[]});toast(`Bienvenue, ${p} !`);then&&then();};}
+  const b=f.querySelector('button');b.disabled=true;
+  SB.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,data:{prenom:p}}}).then(({error})=>{b.disabled=false;er.hidden=false;
+    er.textContent=error?'L\'envoi a échoué. Réessaie dans une minute.':`C'est envoyé, ${p} : ouvre le lien reçu à ${m} sur cet appareil.`;if(!error)er.style.color='var(--gold)';});};}
 
-// ---------- Subscription (demo: no real payment) ----------
+// ---------- Abonnement : paiement Stripe via la fonction ct-paiement ----------
 function openModal(html){$('mBox').innerHTML=`<button class="x" id="mx" aria-label="Fermer">×</button>`+html;$('modal').hidden=false;$('mx').onclick=closeModal;setTimeout(()=>($('mBox').querySelector('input,button.btn')||$('mx')).focus(),30);}
 function closeModal(){$('modal').hidden=true;}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
@@ -560,9 +589,13 @@ function subscribe(){if(PUBLIC)return;const u=getU();
   if(u.premium){location.hash='premium';closeModal();return;}
   openModal(`<span class="tag">Étape 2 sur 2</span><h3 id="mTitle">Cryptotidien+</h3>
     <div><div class="line"><span>Abonnement mensuel</span><b>2,99 € / mois</b></div><div class="line"><span>Engagement</span><b>Aucun</b></div><div class="line" style="border:0"><span>Compte</span><b>${esc(u.email)}</b></div></div>
-    <p class="demo">Démo : le paiement en ligne n'est pas encore branché, aucun paiement ne t'est demandé. Le bouton active l'accès sur cet appareil pour tester l'espace abonné.</p>
-    <button class="btn lime" id="mGo">Activer l'accès (démo)</button>`);
-  $('mGo').onclick=()=>{setU({...getU(),premium:true,premiumSince:new Date().toISOString()});closeModal();toast('Accès Cryptotidien+ activé');location.hash='premium';};}
+    <label class="fine" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mRen" style="margin-top:4px">Je demande l'accès immédiat à Cryptotidien+ et je renonce à mon droit de rétractation de 14 jours.</label>
+    <p class="fine" style="margin:0">En t'abonnant, tu acceptes les <a href="cgv.html" target="_blank" rel="noopener">conditions de vente</a>. Paiement sécurisé par Stripe, résiliable à tout moment depuis ton compte.</p>
+    <p class="err" id="mErr" hidden></p>
+    <button class="btn lime" id="mGo">Payer 2,99 € / mois</button>`);
+  $('mGo').onclick=async()=>{const er=$('mErr');if(!$('mRen').checked){er.hidden=false;er.textContent='Coche la case pour continuer.';return;}
+    $('mGo').disabled=true;const {data}=await SB.functions.invoke('ct-paiement',{body:{renonce:true}});
+    if(data?.url){location.href=data.url;return;}$('mGo').disabled=false;er.hidden=false;er.textContent="Le paiement n'a pas pu s'ouvrir. Réessaie dans un instant.";};}
 
 // ---------- Menu ----------
 function closeMenu(){$('menu').hidden=true;$('mbtn').setAttribute('aria-expanded','false');}
@@ -575,20 +608,20 @@ function renderMenu(page){if(PUBLIC){const link=(h,t,s,p)=>`<a href="${h}" ${p==
   $('menu').innerHTML=(u?`<div class="who">Connecté : <b style="color:var(--paper)">${esc(u.prenom)}</b> <span class="tag ${u.premium?'':'free'}">${u.premium?'Abonné':'Gratuit'}</span></div>`:'')+
     link('#','Accueil','', 'home')+(u&&u.premium?link('#dash','Mes indicateurs','du jour'):'')+link('#actus','Actus du jour','4 articles','actus')+link('#premium','Espace abonné',u&&u.premium?'Leçon du jour':'','premium')+link('#outils','Outils abonnés','4 outils','outils')+
     link('#simulateur','Simulateur','gratuit')+link('#lexique','Lexique','gratuit')+'<div class="sep"></div>'+
-    (OWNER?'<a href="#proprio-off" onclick="setTimeout(()=>location.reload(),50)">Quitter le mode propriétaire<small>cet appareil</small></a>':'')+(u?link('#compte','Mon compte','','compte')+'<button class="btn ghost sm logoutBtn" data-logout>Se déconnecter</button>':link('#inscription','Créer un compte','gratuit'))+(u&&u.premium?'':'<div class="sep"></div><button class=\"btn demoBtn sm\" data-demo>⚡ Accès démo abonné</button>');
+    (OWNER?'<a href="#proprio-off" onclick="setTimeout(()=>location.reload(),50)">Quitter le mode propriétaire<small>cet appareil</small></a>':'')+(u?link('#compte','Mon compte','','compte')+'<button class="btn ghost sm logoutBtn" data-logout>Se déconnecter</button>':link('#inscription','Créer un compte','gratuit'));
   $('mav').innerHTML=u?`<span class="av">${esc(u.prenom[0].toUpperCase())}</span>`:'';$('mlabel').textContent=u?u.prenom:'Menu';}
 
 // ---------- Renderers ----------
 const numsHTML=()=>ED.chiffres.map(c=>`<div><small>${esc(c.label)}</small><b>${esc(c.valeur)}</b><br><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source)}</a></div>`).join('');
 const artHTML=(a,i)=>`<article class="glass art" id="art${i+1}"><div class="eyebrow">0${i+1}</div><h3>${esc(a.titre)}</h3><p>${esc(a.resume)}</p><p class="why"><b>Pourquoi c'est important</b>${esc(a.pourquoi)}</p><div class="src">${a.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nom)} ↗</a>`).join('')}</div></article>`;
-const monthsHTML=u=>{const cur=u&&u.premium?0:-1;return MONTHS.map((m,i)=>`<div class="${i===cur?'on':''}"><b>Mois ${i+1}</b>${esc(m)}</div>`).join('');};
+const monthsHTML=u=>{const cur=u&&u.premium?PREMIUM.lecon.mois-1:-1;return MONTHS.map((m,i)=>`<div class="${i===cur?'on':''}"><b>Mois ${i+1}</b>${esc(m)}</div>`).join('');};
 
 function fgSVG(v){const a=Math.PI*(1-v/100),r=80,cx=100,cy=96,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);
   const seg=(f,t,c)=>{const a1=Math.PI*(1-f/100),a2=Math.PI*(1-t/100);return `<path d="M${cx+r*Math.cos(a1)} ${cy-r*Math.sin(a1)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a2)} ${cy-r*Math.sin(a2)}" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="butt"/>`;};
   return `<svg viewBox="0 0 200 112" role="img" aria-label="Jauge peur et cupidité : ${v} sur 100">${seg(0,24.5,'#FF6B6B')}${seg(25.5,44.5,'#FF9F5A')}${seg(45.5,54.5,'#A0A0B8')}${seg(55.5,74.5,'#9BE15D')}${seg(75.5,100,'#C6FF3D')}
   <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#F5F5F7" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#F5F5F7"/>
   <text x="18" y="110" fill="#A0A0B8" font-size="10">Peur extrême</text><text x="182" y="110" fill="#A0A0B8" font-size="10" text-anchor="end">Cupidité</text></svg>`;}
-function renderDash(u){const I=IND,L=PREMIUM.lecon,n=(u.done||[]).length,done=(u.done||[]).includes(ED.date);
+function renderDash(u){const I=IND,L=PREMIUM.lecon,n=(u.done||[]).length,done=(u.done||[]).includes(L.id);
   $('dDate').textContent='Cryptotidien+ · '+dateLong;
   const src=(t,url)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
   const card=c=>`<div class="glass ind"><small>${esc(c.l)}</small><b>${esc(c.v)}</b><span class="d ${c.t==='up'?'up':c.t==='dn'?'dn':'nt'}">${esc(c.d)}</span><p>${esc(c.x)}</p>${src(c.src,c.url)}</div>`;
@@ -606,7 +639,7 @@ function renderDash(u){const I=IND,L=PREMIUM.lecon,n=(u.done||[]).length,done=(u
   $('dNote').textContent=I.maj;
   const wk=Array.from({length:7},(_,i)=>`<i class="${i<Math.min(7,n)?'on':''}"></i>`).join('');
   $('dDay').innerHTML=`<div class="glass"><div class="eyebrow">Leçon du jour</div><h3>${esc(L.titre)}</h3><p class="fine" style="margin:0">${L.points.length} points clés et ${L.quiz.length} questions · environ 1 minute.</p>
-     <div class="streak" aria-label="${Math.min(7,n)} leçons validées sur 7">${wk}</div><p class="fine" style="margin:0">${n} leçon${n>1?'s':''} validée${n>1?'s':''} · mois 1 : ${esc(MONTHS[0])}</p>
+     <div class="streak" aria-label="${Math.min(7,n)} leçons validées sur 7">${wk}</div><p class="fine" style="margin:0">${n} leçon${n>1?'s':''} validée${n>1?'s':''} · mois ${L.mois} : ${esc(MONTHS[L.mois-1])}</p>
      <div><a class="btn lime sm" href="#premium">${done?'Revoir la leçon':'Faire la leçon et le quiz'}</a></div></div>
    <div class="glass"><div class="eyebrow">À surveiller</div><div class="next">${esc(I.prochain.quand)}</div><p style="margin:0">${esc(I.prochain.quoi)}</p><p class="fine" style="margin:0">Ensuite : ${esc(PREMIUM.agenda[1][0])}, ${esc(PREMIUM.agenda[1][1].charAt(0).toLowerCase()+PREMIUM.agenda[1][1].slice(1))}</p><div style="margin-top:auto"><a class="btn ghost sm" href="#premium">Tout l'agenda →</a></div></div>
    <div class="glass"><div class="eyebrow">L'analyse</div><h3>${esc(PREMIUM.analyse.titre)}</h3><p class="fine" style="margin:0">${esc(PREMIUM.analyse.ps[1])}</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#premium">Lire l'analyse</a><a class="btn ghost sm" href="#actus">Les 4 actus</a></div></div>`;}
@@ -621,25 +654,26 @@ function renderHome(){const u=getU();const prem=!!(u&&u.premium);document.body.c
   $('monthsHome').innerHTML=monthsHTML(u);
   const s=$('signupHome');
   if(u){s.innerHTML=`<div class="side"><span class="tag ${u.premium?'':'free'}" style="align-self:flex-start">${u.premium?'Abonné Cryptotidien+':'Compte gratuit'}</span><h2>Content de te revoir, ${esc(u.prenom)}.</h2><p class="lead">${u.premium?'Ta leçon du jour et son quiz t\'attendent dans ton espace abonné.':'Passe à Cryptotidien+ pour ton tableau de bord du matin, une leçon par jour, les outils exclusifs et ton parcours sur 6 mois.'}</p></div>
-    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">${u.premium?`<a class="btn lime" href="#premium">Ouvrir mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`}<a class="btn ghost" href="#compte">Mon compte</a>${u.premium?'':'<button class="btn demoBtn sm" data-demo>⚡ Accès démo abonné</button>'}</div>`;}
-  else{s.innerHTML=`<div class="side"><span class="eyebrow">Gratuit</span><h2>Crée ton compte.</h2><p class="lead">Le résumé chaque matin, le simulateur et le lexique. Tu pourras passer à Cryptotidien+ quand tu veux.</p></div><div>${signupForm('h')}<div class="demoWrap"><button class="btn demoBtn sm" data-demo>⚡ Accès démo abonné</button></div></div>`;bindSignup('h');}
+    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">${u.premium?`<a class="btn lime" href="#premium">Ouvrir mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`}<a class="btn ghost" href="#compte">Mon compte</a></div>`;}
+  else{s.innerHTML=`<div class="side"><span class="eyebrow">Gratuit</span><h2>Crée ton compte.</h2><p class="lead">Le résumé chaque matin, le simulateur et le lexique. Tu pourras passer à Cryptotidien+ quand tu veux.</p></div><div>${signupForm('h')}</div>`;bindSignup('h');}
 }
 function renderActus(){$('acDate').textContent='Édition du '+dateLong;$('acTitle').textContent=ED.titre;$('acIntro').textContent=ED.intro;$('acNums').innerHTML=numsHTML();
   $('acArts').innerHTML=ED.articles.map(artHTML).join('');$('acFoT').textContent=ED.formation.titre;$('acFoX').textContent=ED.formation.texte;$('acWarn').textContent=ED.avertissement;
   const u=getU();$('acCta').innerHTML=PUBLIC?`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>L'actu crypto chaque matin</h3><p class="fine" style="margin-top:6px">Le résumé du jour aussi en carrousel sur Instagram et en vidéo courte sur YouTube.</p></div><a class="btn lime" href="https://www.instagram.com/cryptotidien/" target="_blank" rel="noopener">Suivre @cryptotidien</a></div>`:u&&u.premium?`<a class="btn lime" href="#premium">L'analyse et la leçon du jour →</a>`:`<div class="glass" style="padding:26px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><h3>Va plus loin avec Cryptotidien+</h3><p class="fine" style="margin-top:6px">Indicateurs, analyse, leçon du jour et outils exclusifs. 2,99 € / mois.</p></div><button class="btn lime" data-sub>Je m'abonne</button></div>`;}
 
 let qi=0,score=0;
-function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&&(u.done||[]).includes(ED.date);
+function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&&(u.done||[]).includes(L.id);
   $('prSub').textContent=`Édition du ${dateLong}. ${ED.titre}.`;
   const body=`<div class="pgrid">
     <div class="glass"><div class="eyebrow">L'analyse du jour</div><h3 style="margin:10px 0 12px">${esc(PREMIUM.analyse.titre)}</h3>${PREMIUM.analyse.ps.map(p=>`<p style="margin:0 0 12px;max-width:66ch">${esc(p)}</p>`).join('')}<a class="btn ghost sm" href="#actus">Les 4 actus en détail →</a></div>
     <div class="glass"><div class="eyebrow">À surveiller</div><ul class="agenda">${PREMIUM.agenda.map(([d,t])=>`<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
   </div>
   <div class="glass" style="padding:30px;margin-top:14px" id="lesson">
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div class="eyebrow">Leçon du jour · lien avec l'actu</div><span class="tag ${done?'':'free'}">${done?'Leçon validée':'1 minute'}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div class="eyebrow">Leçon ${on&&RANG?RANG:1} sur ${NB_LECONS} · mois ${L.mois}</div><span class="tag ${done?'':'free'}">${done?'Leçon validée':'1 minute'}</span></div>
     <h3 style="margin-top:10px">${esc(L.titre)}</h3>
     <ol class="points">${L.points.map(([t,x])=>`<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>
     <div class="quiz" id="quizBox"></div>
+    ${on&&RANG>1?`<details style="margin-top:18px"><summary class="fine">Revoir une leçon précédente</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${LECONS.slice(0,RANG).map((x,i)=>`<button class="btn ghost sm" data-lecon="${i}">${i+1}. ${esc(x.titre)}</button>`).join('')}</div></details>`:''}
   </div>
   <div class="glass" style="padding:30px;margin-top:14px">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><div class="eyebrow">Ton parcours sur 6 mois</div><span class="fine" id="progTxt"></span></div>
@@ -650,9 +684,9 @@ function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&
   else{$('prTitle').textContent="L'édition complète";
     $('prBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Les indicateurs du matin, l'analyse, la leçon et son quiz, les outils exclusifs et ton parcours de 6 mois.</p><div class="price" style="margin:0"><b style="font-size:40px">2,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;}
 }
-function progress(){const u=getU();const n=(u.done||[]).length;$('progBar').style.width=Math.min(100,n/180*100)+'%';$('progTxt').textContent=`${n} leçon${n>1?'s':''} validée${n>1?'s':''} sur 180 · mois 1 : ${MONTHS[0]}`;}
+function progress(){const u=getU();const n=(u.done||[]).length;$('progBar').style.width=Math.min(100,n/NB_LECONS*100)+'%';$('progTxt').textContent=`${n} leçon${n>1?'s':''} validée${n>1?'s':''} sur ${NB_LECONS} · mois ${PREMIUM.lecon.mois} : ${MONTHS[PREMIUM.lecon.mois-1]}`;}
 function quiz(){const Q=PREMIUM.lecon.quiz,b=$('quizBox');if(!b)return;
-  if(qi>=Q.length){const u=getU();if(!(u.done||[]).includes(ED.date)){setU({...u,done:[...(u.done||[]),ED.date]},true);const tg=document.querySelector('#lesson .tag');if(tg){tg.textContent='Leçon validée';tg.classList.remove('free');}}
+  if(qi>=Q.length){const u=getU(),id=PREMIUM.lecon.id;if(id&&!(u.done||[]).includes(id)){setU({...u,done:[...(u.done||[]),id]},true);const tg=document.querySelector('#lesson .tag');if(tg){tg.textContent='Leçon validée';tg.classList.remove('free');}}
     b.innerHTML=`<div class="dots">${Q.map(()=>'<i class="on"></i>').join('')}</div><h4>${score} sur ${Q.length}. ${score===Q.length?'Leçon validée sans faute !':'Leçon validée. Relis les points ci-dessus pour bien retenir.'}</h4><div><button class="btn ghost sm" id="again">Refaire le quiz</button></div>`;
     $('again').onclick=()=>{qi=0;score=0;quiz();};progress();return;}
   const q=Q[qi];
@@ -669,10 +703,12 @@ function renderCompte(){const u=getU(),el=$('acct');
     <div class="line"><span>Formule</span><b>${u.premium?'Cryptotidien+ · 2,99 € / mois':'Gratuit'}</b></div>
     <div class="line"><span>Membre depuis</span><b>${since(u.since)}</b></div>
     <div class="line" style="border:0"><span>Leçons validées</span><b>${n}</b></div>
-    <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a><button class="btn ghost" id="unsub">Résilier (démo)</button>`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button></div>
-  </div><div class="glass"><p class="demo" style="margin:0">Version de démonstration : le compte et l'abonnement sont enregistrés sur cet appareil uniquement. Aucun paiement réel n'est effectué.</p></div></div>`;
-  const un=$('unsub');if(un)un.onclick=()=>{setU({...getU(),premium:false});toast('Abonnement résilié');};
+    <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a>${u.abo.resiliation?`<button class="btn ghost" id="unsub" data-a="reprendre">Reprendre mon abonnement</button>`:`<button class="btn ghost" id="unsub" data-a="resilier">Résilier</button>`}`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button></div>
+  </div><div class="glass"><p class="fine" style="margin:0">${u.premium?(u.abo.resiliation?`Abonnement résilié : ton accès reste ouvert jusqu'au ${u.abo.fin_periode?since(u.abo.fin_periode):'terme de la période payée'}, puis il s'arrête sans autre paiement.`:`Prochain prélèvement de 2,99 € ${u.abo.fin_periode?'le '+since(u.abo.fin_periode):'dans un mois'}. Tu peux résilier quand tu veux : l'accès reste ouvert jusqu'à la fin du mois payé.`):'Ton compte gratuit te donne le résumé du matin, le simulateur et le lexique.'}</p></div></div>`;
+  const un=$('unsub');if(un)un.onclick=async()=>{un.disabled=true;const a=un.dataset.a;const {data}=await SB.functions.invoke('ct-paiement',{body:{action:a}});
+    if(data?.ok){toast(a==='resilier'?'Abonnement résilié':'Abonnement repris');await charger();}else{un.disabled=false;toast('Ça n\'a pas marché. Réessaie.');}};
   $('logout').onclick=()=>{setU(null);toast('Tu es déconnecté');location.hash='';};}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lecon]');if(!b)return;PREMIUM={...PREMIUM,lecon:LECONS[+b.dataset.lecon]};renderPremium();$('lesson').scrollIntoView({behavior:'smooth'});});
 
 
 // ---------- Outils abonnés ----------
@@ -731,7 +767,7 @@ function renderOutils(){const u=getU(),on=u&&u.premium,P=IND.prix,eu=P.BTC/P.EUR
 // ---------- Router (plain #name hashes) ----------
 let page='home';
 function route(){const h=decodeURIComponent(location.hash.slice(1));let p='home',art=null;
-  if(h==='actus'||/^actus-\d$/.test(h)){art=h.split('-')[1]||null;}else if(!PUBLIC&&(h==='premium'||h==='compte'))p=h;else if(!PUBLIC&&(h==='outils'||/^outils-[a-z]+$/.test(h))){p='outils';art=h.split('-')[1]||null;}
+  if(h==='actus'||/^actus-\d$/.test(h)){art=h.split('-')[1]||null;}else if(!PUBLIC&&(h==='premium'||h==='premium-paye'||h==='compte'))p=h.split('-')[0];else if(!PUBLIC&&(h==='outils'||/^outils-[a-z]+$/.test(h))){p='outils';art=h.split('-')[1]||null;}
   const changed=p!==page;page=p;
   document.querySelectorAll('[data-page]').forEach(m=>m.hidden=m.dataset.page!==p);
   closeMenu();refresh();
@@ -742,11 +778,6 @@ function refresh(){renderMenu(page);if(page==='home')renderHome();if(page==='act
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{if(e.target.closest('[data-sub]')){e.preventDefault();subscribe();}});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-logout]'))return;e.preventDefault();closeMenu();setU(null);toast('Tu es déconnecté');if(location.hash)location.hash='';else route();scrollTo(0,0);});
-// DEMO ONLY: à supprimer à la finalisation (bouton .demoBtn + ce bloc)
-document.addEventListener('click',e=>{if(!e.target.closest('[data-demo]'))return;e.preventDefault();const u=getU();
-  setU({prenom:u?.prenom||'Benjamin',email:u?.email||'demo@cryptotidien.fr',since:u?.since||new Date().toISOString().slice(0,10),done:u?.done||[],...(u||{}),premium:true});
-  closeModal();closeMenu();toast('Accès abonné activé (démo)');if(location.hash){location.hash='';}else{route();}scrollTo(0,0);});
-
 // ---------- Static home blocks ----------
 $('edDate').textContent='Édition du '+dateLong;$('nums').innerHTML=numsHTML();
 $('hoTitle').textContent=ED.titre;$('hoIntro').textContent=ED.intro;$('hoArts').innerHTML=ED.articles.map(artHTML).join('');
@@ -765,6 +796,11 @@ function sim(){const mise=+$('sMise').value,lev=+$('sLev').value,drop=+$('sDrop'
 ['sMise','sLev','sDrop'].forEach(id=>$(id).addEventListener('input',sim));sim();
 document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('.glass');if(!s)return;const r=s.getBoundingClientRect();s.style.setProperty('--mx',(e.clientX-r.left)+'px');s.style.setProperty('--my',(e.clientY-r.top)+'px');});
 route();
+// Compte : session Supabase (lien reçu par mail), puis abonnement et contenu abonné.
+if(SB){SB.auth.onAuthStateChange(ev=>{if(ev!=='INITIAL_SESSION')charger();});
+  charger().then(async()=>{if(location.hash!=='#premium-paye')return;
+    for(let k=0;k<8&&!(mem&&mem.premium);k++){await new Promise(r=>setTimeout(r,2000));await charger();} // le webhook Stripe peut mettre quelques secondes
+    toast(mem&&mem.premium?'Bienvenue dans Cryptotidien+ !':'Paiement reçu : ton accès s\'ouvre dans un instant.');});}
 </script>
 <script>
 // ---------- Fond du héros : le mur de données (le bruit), puis le balayage qui fait le tri (l'essentiel) ----------

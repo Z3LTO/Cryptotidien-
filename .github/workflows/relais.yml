@@ -5,7 +5,7 @@ name: Relais Cryptotidien (Drive vers site)
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"  # minutes décalées : GitHub saute moins de passages qu'aux heures pile
   workflow_dispatch:
 
 permissions:

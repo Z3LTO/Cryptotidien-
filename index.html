@@ -505,7 +505,7 @@ footer a{color:var(--mist)}footer a:hover{color:var(--gold)}footer nav{display:f
 <div class="toast" id="toast" role="status"></div>
 
 <script src="edition.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-2.49.4.js"></script>
 <script>
 const CT=window.CT_EDITION;if(!CT)document.body.insertAdjacentHTML('afterbegin','<p style="padding:90px 20px 0;text-align:center">L\'édition du jour n\'a pas pu être chargée. Recharge la page.</p>');
 const {ED,IND,BRIEF}=CT||{};
@@ -703,11 +703,17 @@ function renderCompte(){const u=getU(),el=$('acct');
     <div class="line"><span>Formule</span><b>${u.premium?'Cryptotidien+ · 2,99 € / mois':'Gratuit'}</b></div>
     <div class="line"><span>Membre depuis</span><b>${since(u.since)}</b></div>
     <div class="line" style="border:0"><span>Leçons validées</span><b>${n}</b></div>
-    <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a>${u.abo.resiliation?`<button class="btn ghost" id="unsub" data-a="reprendre">Reprendre mon abonnement</button>`:`<button class="btn ghost" id="unsub" data-a="resilier">Résilier</button>`}`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button></div>
+    <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a>${u.abo.resiliation?`<button class="btn ghost" id="unsub" data-a="reprendre">Reprendre mon abonnement</button>`:`<button class="btn ghost" id="unsub" data-a="resilier">Résilier</button>`}`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button><button class="btn ghost" id="delAcct">Supprimer mon compte</button></div>
   </div><div class="glass"><p class="fine" style="margin:0">${u.premium?(u.abo.resiliation?`Abonnement résilié : ton accès reste ouvert jusqu'au ${u.abo.fin_periode?since(u.abo.fin_periode):'terme de la période payée'}, puis il s'arrête sans autre paiement.`:`Prochain prélèvement de 2,99 € ${u.abo.fin_periode?'le '+since(u.abo.fin_periode):'dans un mois'}. Tu peux résilier quand tu veux : l'accès reste ouvert jusqu'à la fin du mois payé.`):'Ton compte gratuit te donne le résumé du matin, le simulateur et le lexique.'}</p></div></div>`;
   const un=$('unsub');if(un)un.onclick=async()=>{un.disabled=true;const a=un.dataset.a;const {data}=await SB.functions.invoke('ct-paiement',{body:{action:a}});
     if(data?.ok){toast(a==='resilier'?'Abonnement résilié':'Abonnement repris');await charger();}else{un.disabled=false;toast('Ça n\'a pas marché. Réessaie.');}};
-  $('logout').onclick=()=>{setU(null);toast('Tu es déconnecté');location.hash='';};}
+  $('logout').onclick=()=>{setU(null);toast('Tu es déconnecté');location.hash='';};
+  $('delAcct').onclick=()=>{
+    if(u.premium&&!u.abo.resiliation){toast('Résilie d\'abord ton abonnement, puis supprime ton compte.');return;}
+    if(!confirm('Supprimer ton compte ? Ton prénom, ton e-mail et ta progression seront effacés sous un mois. Les factures sont gardées 10 ans, comme la loi l\'impose.'))return;
+    const to=atob('YmVuamFtaW5qb3V5NDRAZ21haWwuY29t'),sub='Suppression de mon compte Cryptotidien',body='Bonjour,\n\nJe demande la suppression de mon compte Cryptotidien et de mes données.\n\nE-mail du compte : '+u.email+'\n\nMerci.';
+    location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+    toast('Ton e-mail de demande est prêt : envoie-le pour confirmer.');};}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lecon]');if(!b)return;PREMIUM={...PREMIUM,lecon:LECONS[+b.dataset.lecon]};renderPremium();$('lesson').scrollIntoView({behavior:'smooth'});});
 
 

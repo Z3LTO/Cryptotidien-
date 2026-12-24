@@ -19,8 +19,8 @@
 @font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
-/* Idée : à gauche le bruit, une lame citron, à droite les 4 infos du jour. Ensuite la page change de fond comme les posts : nuit, papier, violet, citron.
-   Une bande de couleur redéfinit les variables, tout ce qu'elle contient suit. Vues (hash) : home, premium, outils, compte. */
+/* Idée : à gauche le bruit, une lame citron, à droite l'actu du jour. Ensuite la page change de fond comme les posts : nuit, papier, violet, citron.
+   Une bande de couleur redéfinit les variables, tout ce qu'elle contient suit. Vues (hash) : home, indicateurs, outils. */
 :root{
   --deep:#050507; --night:#0A0A10; --panel:#111119; --line:#25253A; --violet:#8B5CFF;
   --gold:#C6FF3D; --paper:#F5F5F7; --mist:#A0A0B8; --up:#3FD38A; --down:#FF6B6B;
@@ -37,7 +37,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;l
 h2{font-size:clamp(25px,3.4vw,42px);line-height:1.14}
 h3{font-size:clamp(18px,2vw,22px);line-height:1.25}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-.eyebrow{font-size:15px;font-weight:700;color:var(--gold)}
 .lead{color:var(--mist);max-width:60ch;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -67,16 +66,13 @@ section{padding:clamp(56px,7vw,96px) 0;background:var(--fond,none);color:var(--p
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:-.03em;color:var(--paper);text-decoration:none;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(10,10,16,.6);border:1px solid var(--gline);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .logo b{color:var(--gold)}
 .mbtn{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 13px;border-radius:999px;background:rgba(10,10,16,.6);border:1px solid var(--gline);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-weight:700;font-size:14px}
-.mbtn .av{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#050507;display:grid;place-items:center;font-size:12px;font-weight:800}
+
 .menu{position:fixed;top:66px;right:14px;z-index:61;width:min(320px,calc(100vw - 28px));padding:10px;border-radius:24px;background:rgba(14,14,22,.92);border:1px solid var(--gline);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform-origin:top right;animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .menu a{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;text-decoration:none;color:var(--paper);font-weight:600}
 .menu a:hover,.menu a[aria-current="page"]{background:rgba(255,255,255,.07)}
 .menu a small{color:var(--mist);font-weight:500;font-size:12.5px}
 .menu .sep{height:1px;background:var(--gline);margin:6px 8px}
-.menu .who{padding:10px 14px 4px;font-size:13px;color:var(--mist)}
-.tag{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(198,255,61,.14);color:var(--gold)}
-.tag.free{background:rgba(255,255,255,.08);color:var(--mist)}
 
 /* héros : le bruit, la lame, le tri */
 #hero{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(800px,100svh);overflow:hidden}
@@ -96,8 +92,8 @@ h1{font-size:clamp(27px,3.5vw,46px);line-height:1.1;font-weight:800;max-width:19
 .tri .date{margin:0;color:var(--gold);font-weight:700}
 .tri .date::first-letter{text-transform:uppercase}
 .infos{list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--gline)}
-.infos a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:15px 0;border-bottom:1px solid var(--gline);color:var(--paper);text-decoration:none;font-size:clamp(16px,1.35vw,18.5px);font-weight:600;line-height:1.38}
-.infos i{font:700 19px/1.2 var(--display);color:var(--gold)}
+.infos a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:15px 0;border-bottom:1px solid var(--gline);color:var(--paper);text-decoration:none;font-size:clamp(16px,1.35vw,18.5px);font-weight:600;line-height:1.38}
+.infos i{font-style:normal;color:var(--gold)}
 .infos a:hover span{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:820px){#hero{display:block;min-height:0}.bruit{height:158px;min-height:0}.bruit > div:nth-child(2){display:none}.bruit b{font-size:15px}
@@ -121,39 +117,11 @@ h1{font-size:clamp(27px,3.5vw,46px);line-height:1.1;font-weight:800;max-width:19
 @media (max-width:820px){.lu{grid-template-columns:1fr;min-height:158px;align-content:start}#courbe{height:270px}.chiffres{grid-template-columns:1fr;margin-top:30px}}
 input[type=range]:focus-visible{outline-offset:12px}
 
-/* offer */
-.offer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px}
-.offer .glass{padding:30px}
-.price{display:flex;align-items:baseline;gap:8px;margin:6px 0 4px}
-.price b{white-space:nowrap;font-family:var(--display);font-size:clamp(44px,6vw,64px);letter-spacing:-.05em;line-height:1;background:linear-gradient(90deg,var(--gold),#7CFFB2);-webkit-background-clip:text;background-clip:text;color:transparent}
-.price span{color:var(--mist);font-weight:600}
-.incl{list-style:none;margin:18px 0 22px;padding:0;display:flex;flex-direction:column;gap:12px}
-.incl li{display:flex;gap:12px;align-items:flex-start}
-.incl li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23050507' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
-.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.months div{border:1px solid var(--gline);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35;color:var(--mist);background:rgba(255,255,255,.02)}
-.months div b{display:block;font-family:var(--display);font-size:11.5px;color:var(--gold);letter-spacing:.04em}
-.months div.on{border-color:var(--gold);color:var(--paper);background:rgba(198,255,61,.07)}
-.months div.done{color:var(--paper)}
-.months div.done b::after{content:" ✓"}
-
-/* forms */
-.form{display:flex;flex-direction:column;gap:14px}
-.form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mist)}
-.form input[type=text],.form input[type=email]{background:rgba(5,5,7,.6);border:1px solid var(--gline);border-radius:14px;padding:13px 15px;font-size:16px;color:var(--paper);outline:none}
-.form input:focus{border-color:var(--gold)}
-.form .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;line-height:1.4}
-.form .chk input{width:18px;height:18px;accent-color:var(--gold);margin-top:2px;flex:none}
-.err{color:var(--down);font-size:14px;margin:0}
-.demo{font-size:13px;color:var(--mist);margin:0;padding:10px 12px;border-radius:12px;border:1px dashed rgba(255,255,255,.18)}
-.signup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
-.signup > div{padding:32px}
-.signup .side{background:radial-gradient(80% 90% at 0% 0%,rgba(139,92,255,.28),transparent 70%);display:flex;flex-direction:column;gap:16px;justify-content:center}
-
 /* articles : on lit sur papier */
 .art{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px 56px;padding:40px 0;border-top:1px solid var(--gline);scroll-margin-top:64px}
+.plus{margin:26px 0 0}
 .art h3{font-size:clamp(20px,2.3vw,29px);line-height:1.2}
-.art h3 i{display:block;margin-bottom:10px;font-style:normal;color:var(--gold)}
+
 .art p{margin:0;max-width:66ch}
 .art .why{margin-top:20px;padding:18px 20px;border-radius:14px;background:#E3DAFF}
 .why b{display:block;margin-bottom:4px;color:#3F17AE}
@@ -167,35 +135,7 @@ input[type=range]:focus-visible{outline-offset:12px}
 .fine{font-size:13px;color:var(--mist);margin:0}
 .back{display:inline-flex;margin-bottom:22px;font-weight:700;text-decoration:none;font-size:15px}
 
-/* premium */
 .ptop{padding-top:110px}
-.pgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:14px;align-items:start}
-.pgrid .glass{padding:28px}
-.agenda{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
-.agenda li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--gline);font-size:15px}
-.agenda li:last-child{border:0}
-.agenda b{font-family:var(--display);font-size:12.5px;color:var(--gold);line-height:1.6}
-.points{list-style:none;margin:18px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:p}
-.points li{counter-increment:p;padding:20px;border-radius:20px;background:rgba(5,5,7,.5);border:1px solid var(--gline);display:flex;flex-direction:column;gap:8px}
-.points li::before{content:"0" counter(p);font-family:var(--display);color:var(--gold);font-size:14px}
-.points b{font-size:16.5px;line-height:1.3}
-.points span{color:var(--mist);font-size:14.5px;line-height:1.5}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opts button{text-align:left;border:1px solid var(--gline);background:rgba(5,5,7,.55);border-radius:14px;padding:14px 16px;font-size:16px;transition:border-color .15s,background .15s}
-.opts button:hover:not(:disabled){border-color:var(--gold)}
-.opts button.good{border-color:var(--up);background:rgba(63,211,138,.12)}
-.opts button.bad{border-color:var(--down);background:rgba(255,107,107,.12)}
-.dots{display:flex;gap:6px}
-.dots i{width:34px;height:5px;border-radius:5px;background:var(--line)}
-.dots i.on{background:var(--gold)}
-.quiz{display:flex;flex-direction:column;gap:16px}
-.quiz h4{font-size:20px;line-height:1.3;margin:0}
-.locked{position:relative}
-.locked .blur{filter:blur(7px);opacity:.45;pointer-events:none;user-select:none}
-.locked .gate{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:40px}
-.gate .glass{max-width:460px;padding:30px;display:flex;flex-direction:column;gap:14px;background:rgba(14,14,22,.92)}
-.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#7CFFB2)}
 
 /* simulateur + lexique */
 .sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 56px;align-items:start}
@@ -222,40 +162,25 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--gold);border:4px solid var(--night);box-shadow:0 0 0 1px var(--gold)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);border:4px solid var(--night)}
 
-/* modal */
-.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:18px}
-.modal .glass{width:min(480px,100%);padding:30px;background:rgba(16,16,24,.96);display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 36px);overflow:auto}
-.modal .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--gline);background:none;font-size:18px;line-height:1}
-.line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--gline)}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:var(--gold);color:#050507;font-weight:700;padding:11px 18px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
 footer{padding:clamp(48px,6vw,80px) 0 44px;border-top:1px solid var(--gline);color:var(--mist);font-size:14px}
 footer h2{margin-bottom:22px;color:var(--paper)}
 footer .bas{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-top:44px}
 
-@media (max-width:820px){
-  .offer,.signup,.pgrid{grid-template-columns:1fr}
-  .months{grid-template-columns:repeat(2,1fr)}
-  .signup > div,.offer .glass,.pgrid .glass{padding:22px}
-  .agenda li{grid-template-columns:80px 1fr}
-}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---- Subscriber dashboard ---- */
-#dash{display:none}
-.isPrem #dash{display:block}
-.isPrem #offre,.isPrem #inscription{display:none}
+/* ---- Indicateurs ---- */
 .dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .ind{padding:20px 22px;display:flex;flex-direction:column;gap:8px;min-height:168px}
 .ind small{color:var(--mist);font-size:13px}
 .ind b{font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.05}
-.ind .d{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.ind .d{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 .ind .d.up{color:var(--up)}.ind .d.dn{color:var(--down)}.ind .d.nt{color:var(--mist)}
 .ind p{margin:auto 0 0;font-size:13.5px;color:var(--mist);line-height:1.45}
 .ind a{font-size:11.5px;color:var(--mist);opacity:.75}
 .ind.big{grid-column:span 2;grid-row:span 2;min-height:0;justify-content:center}
 .ind.wide{grid-column:span 2}
 .ind.full{grid-column:1/-1;min-height:0}
+@media (min-width:561px){.ind:nth-last-child(2){grid-column:span 2}}
 .ind.big .fg{margin-top:18px}
 .fg{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:6px 0}
 .fg svg{width:220px;max-width:100%;height:auto;flex:none}
@@ -270,12 +195,7 @@ footer .bas{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:w
 .yr em{font-style:normal;height:8px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
 .yr em i{position:absolute;inset:0 auto 0 0;border-radius:8px}
 .yr span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.dday{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
-.dday .glass{padding:26px;display:flex;flex-direction:column;gap:12px}
-.dday h3{margin:0}
-.streak{display:flex;gap:6px}.streak i{flex:1;height:30px;border-radius:8px;background:var(--line)}.streak i.on{background:linear-gradient(180deg,var(--gold),#7CFFB2)}
-.next{font-family:var(--display);font-size:34px;color:var(--gold);line-height:1}
-@media (max-width:1000px){.dgrid{grid-template-columns:repeat(2,1fr)}.dday{grid-template-columns:1fr}}
+@media (max-width:1000px){.dgrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.dgrid{grid-template-columns:1fr}.ind.big,.ind.wide,.ind.full{grid-column:auto;grid-row:auto}.ind b{font-size:26px}.fg svg{width:180px}}
 
 
@@ -304,9 +224,6 @@ footer .bas{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:w
 .dtools a span{color:var(--mist);font-size:13.5px}
 @media (max-width:900px){.tools{grid-template-columns:1fr}.dtools{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.tin{grid-template-columns:1fr}.dtools{grid-template-columns:1fr}}
-.menu .logoutBtn{width:100%;justify-content:center;margin-top:6px}
-/* Version publique : l'offre abonné n'est pas encore ouverte */
-body:not(.owner) #offre,body:not(.owner) #inscription{display:none!important}body:not(.owner) #dash{display:none!important}
 footer .bas a{color:var(--mist)}footer .bas a:hover{color:var(--gold)}
 </style>
 </head>
@@ -316,7 +233,7 @@ footer .bas a{color:var(--mist)}footer .bas a:hover{color:var(--gold)}
     <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#C6FF3D"/><path d="M52 27 A23 23 0 1 0 52 73" fill="none" stroke="#050507" stroke-width="12"/><path d="M48 33 H82 M65 33 V76" fill="none" stroke="#050507" stroke-width="12"/></svg>
     <span>Crypto<b>tidien</b></span>
   </a>
-  <button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="menu"><span id="mav"></span><span id="mlabel">Menu</span>
+  <button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="menu"><span id="mlabel">Menu</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
 </div>
 <nav class="menu" id="menu" hidden aria-label="Menu principal"></nav>
@@ -328,10 +245,9 @@ footer .bas a{color:var(--mist)}footer .bas a:hover{color:var(--gold)}
   <div class="tri">
     <span class="fait">✓ Le tri est fait</span>
     <p class="date" id="hEye"></p>
-    <h1 id="hTitle">On lit tout. On te résume l'essentiel en 4 infos.</h1>
-    <ol class="infos" id="infos"></ol>
-    <p class="fine" id="hLead"></p>
-    <div class="cta" id="heroCta"></div>
+    <h1 id="hTitle">L'essentiel de l'actu crypto, vérifié chaque matin</h1>
+    <ul class="infos" id="infos"></ul>
+    <p class="fine">On lit tout, on recoupe, on t'explique. Chaque info est vérifiée dans au moins deux sources.</p>
   </div>
 </header>
 
@@ -342,70 +258,20 @@ footer .bas a{color:var(--mist)}footer .bas a:hover{color:var(--gold)}
     <svg id="courbe" aria-hidden="true"></svg>
     <input type="range" id="jours" min="0" step="1" aria-label="Choisir un matin">
     <dl class="chiffres" id="nums"></dl>
+    <p class="plus"><a class="btn ghost" href="#indicateurs">Voir tous les indicateurs du matin</a></p>
   </div>
 </section>
 
-<section id="dash">
-  <div class="wrap">
-    <div class="head"><div class="eyebrow" id="dDate"></div><h2>Tes indicateurs du matin</h2><p class="lead">Les chiffres qui comptent, et ce qu'ils veulent dire. Relevés à l'ouverture, sources en lien.</p></div>
-    <div class="dgrid" id="dGrid"></div>
-    <p class="fine" id="dNote" style="margin-top:14px"></p>
-    <div class="head" style="margin-top:56px"><div class="eyebrow">Ta journée</div><h2>Ce qui t'attend aujourd'hui</h2></div>
-    <div class="dday" id="dDay"></div>
-    <div class="head" style="margin-top:56px"><div class="eyebrow">Réservé aux abonnés</div><h2>Tes outils</h2></div>
-    <div class="dtools">
-      <a class="glass" href="#outils-conv"><b>Convertisseur</b><span>Crypto, dollars et euros au cours du matin.</span></a>
-      <a class="glass" href="#outils-pru"><b>Prix de revient</b><span>Ton prix moyen d'achat et ta plus-value latente.</span></a>
-      <a class="glass" href="#outils-impot"><b>Estimation d'impôt</b><span>La flat tax sur une vente, calculée comme le fisc.</span></a>
-      <a class="glass" href="#outils-arnaque"><b>Détecteur d'arnaque</b><span>8 signaux d'alerte à vérifier avant d'investir.</span></a>
-    </div>
-  </div>
-</section>
 <section id="resume" class="papier">
   <div class="wrap">
-    <div class="head"><h2 id="hoTitle">Les actus du jour</h2><p class="lead" id="hoIntro"></p></div>
+    <div class="head"><h2>L'actu du jour en détail</h2><p class="lead" id="hoIntro"></p></div>
     <div id="hoArts"></div>
     <p class="fine" id="hoWarn"></p>
   </div>
 </section>
 
-<section id="formation" class="violet">
-  <div class="wrap duo"><h2><small>Le point formation</small><span id="hoFoT"></span></h2><p id="hoFoX"></p></div>
-</section>
-
-<section id="offre" style="background:linear-gradient(180deg,transparent,rgba(139,92,255,.09),transparent)">
-  <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">Cryptotidien+</div>
-      <h2>Six mois pour maîtriser l'écosystème.</h2>
-      <p class="lead">Chaque matin à 7 h 30, ton édition abonné en ligne : indicateurs, analyse, leçon du jour et outils exclusifs. Chaque mois, un nouveau thème de formation.</p>
-    </div>
-    <div class="offer">
-      <div class="glass">
-        <span class="tag">Abonnement mensuel</span>
-        <div class="price"><b>2,99 €</b><span>/ mois</span></div>
-        <p class="fine">Sans engagement, résiliable à tout moment.</p>
-        <ul class="incl">
-          <li><span><b>L'édition du matin, dès 7 h 30</b> : tableau de bord d'indicateurs, analyse du jour et agenda.</span></li>
-          <li><span><b>Des outils exclusifs</b> : convertisseur, prix de revient, estimation d'impôt, détecteur d'arnaques.</span></li>
-          <li><span><b>Une leçon par jour</b> : 2 à 3 points essentiels résumés en une minute de lecture.</span></li>
-          <li><span><b>Un quiz par leçon</b> : 2 à 3 questions pour ancrer ce que tu as appris.</span></li>
-          <li><span><b>Un parcours sur 6 mois</b> : des bases jusqu'à la fiscalité, ta progression est suivie.</span></li>
-        </ul>
-        <div id="offerCta"></div>
-      </div>
-      <div class="glass">
-        <h3 style="font-size:16px;margin-bottom:14px">Le parcours sur 6 mois</h3>
-        <div class="months" id="monthsHome"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="inscription">
-  <div class="wrap">
-    <div class="glass signup" id="signupHome"></div>
-  </div>
+<section id="agenda" class="violet">
+  <div class="wrap duo"><h2><small>À surveiller</small><span id="agQuand"></span></h2><p id="agQuoi"></p></div>
 </section>
 
 <section id="simulateur" class="citron">
@@ -427,56 +293,53 @@ footer .bas a{color:var(--mist)}footer .bas a:hover{color:var(--gold)}
   </div>
 </section>
 
-<section id="lexique">
+<section id="boite">
+  <div class="wrap">
+    <div class="head"><h2>Les outils gratuits</h2><p class="lead">Calculés avec les cours du matin. Rien n'est enregistré, rien n'est envoyé.</p></div>
+    <div class="dtools">
+      <a class="glass" href="#outils-conv"><b>Convertisseur</b><span>Crypto, dollars et euros au cours du matin.</span></a>
+      <a class="glass" href="#outils-pru"><b>Prix de revient</b><span>Ton prix moyen d'achat et ta plus-value latente.</span></a>
+      <a class="glass" href="#outils-impot"><b>Estimation d'impôt</b><span>La flat tax sur une vente, avec la formule officielle.</span></a>
+      <a class="glass" href="#outils-arnaque"><b>Détecteur d'arnaque</b><span>8 signaux d'alerte à vérifier avant d'envoyer de l'argent.</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="lexique" class="papier">
   <div class="wrap"><div class="head"><h2>Six mots pour ne plus être perdu</h2></div><dl class="lex" id="cards"></dl></div>
 </section>
 </div>
 
-<!-- ============ PREMIUM ============ -->
-<div class="page" data-page="premium" hidden>
+<!-- ============ INDICATEURS ============ -->
+<div class="page" data-page="indicateurs" hidden>
   <section class="ptop"><div class="wrap">
-    <a class="back" href="#">← Accueil</a>
-    <div class="head"><div class="eyebrow">Cryptotidien+ · Espace abonné</div><h2 id="prTitle">L'édition complète</h2><p class="lead" id="prSub"></p></div>
-    <div id="prBody"></div>
+    <a class="back" href="#cours">← Accueil</a>
+    <div class="head"><h2>Les indicateurs du matin</h2><p class="lead">Les chiffres qui comptent, et ce qu'ils veulent dire. Sources en lien.</p></div>
+    <div class="dgrid" id="dGrid"></div>
+    <p class="fine" id="dNote" style="margin-top:14px"></p>
   </div></section>
 </div>
 
 <!-- ============ OUTILS ============ -->
 <div class="page" data-page="outils" hidden>
   <section class="ptop"><div class="wrap">
-    <a class="back" href="#">← Accueil</a>
-    <div class="head"><div class="eyebrow">Cryptotidien+ · Outils exclusifs</div><h2>Tes outils</h2><p class="lead" id="otSub"></p></div>
+    <a class="back" href="#boite">← Accueil</a>
+    <div class="head"><h2>Les outils gratuits</h2><p class="lead" id="otSub"></p></div>
     <div id="otBody"></div>
   </div></section>
 </div>
 
-<!-- ============ COMPTE ============ -->
-<div class="page" data-page="compte" hidden>
-  <section class="ptop"><div class="wrap">
-    <a class="back" href="#">← Accueil</a>
-    <div id="acct"></div>
-  </div></section>
-</div>
-
 <footer><div class="wrap">
-  <h2>Demain matin, 4 nouvelles infos.</h2>
+  <h2>Nouvelle édition demain matin.</h2>
   <div class="cta"><a class="btn lime" href="https://www.instagram.com/cryptotidien/" target="_blank" rel="noopener">Instagram</a><a class="btn ghost" href="https://www.tiktok.com/@cryptotidien" target="_blank" rel="noopener">TikTok</a><a class="btn ghost" href="https://www.youtube.com/channel/UCyDFnvDQAQfgzouyCWHRHxQ" target="_blank" rel="noopener">YouTube</a></div>
   <div class="bas"><span>© 2026 Cryptotidien. Contenu informatif, pas un conseil en investissement.</span><a href="mentions-legales.html">Mentions légales et confidentialité</a></div>
 </div></footer>
-<div class="modal" id="modal" hidden><div class="glass" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="mBox"></div></div>
-<div class="toast" id="toast" role="status"></div>
-
 <script src="edition.js"></script>
-<script src="vendor/supabase-2.49.4.js"></script>
 <script>
 const CT=window.CT_EDITION;if(!CT)document.body.insertAdjacentHTML('afterbegin','<p style="padding:90px 20px 0;text-align:center">L\'édition du jour n\'a pas pu être chargée. Recharge la page.</p>');
 // Espaces insécables dans toute l'édition : un prix ne se coupe jamais en deux lignes.
 const nb=v=>typeof v==='string'?v.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/([≈«]) /g,'$1\u00a0').replace(/ (?=[$€%:;?!»]|(?:M|Md)[$€]|BTC\b|ETH\b)/g,'\u00a0'):Array.isArray(v)?v.map(nb):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,nb(x)])):v;
 const {ED,IND,BRIEF}=nb(CT)||{};
-// Contenu abonné : lu dans Supabase (tables ct_editions et ct_lecons, réservées aux abonnés). En attendant, un modèle vide.
-const VIDE={analyse:{titre:"L'analyse du jour",ps:["Réservée aux abonnés Cryptotidien+.","Réservée aux abonnés Cryptotidien+."]},agenda:[["Cette semaine","Les rendez-vous qui comptent."],["Ensuite","Les rendez-vous qui comptent."]],
-  lecon:{id:'',mois:1,titre:"La leçon du jour",points:[["Une minute par jour","Les points essentiels d'une notion crypto."]],quiz:[0,1,2].map(()=>({q:'…',o:['…','…','…'],a:0,e:''}))}};
-let PREMIUM=VIDE,LECONS=[],RANG=0;const NB_LECONS=30;
 const LEX=[
  ["Blockchain","Un registre public partagé. Les transactions sont regroupées en blocs, chacun lié au précédent : modifier un ancien bloc casserait toute la chaîne."],
  ["Wallet","Un portefeuille qui garde tes clés privées. Celui qui détient les clés contrôle les cryptos : perds-les, et personne ne peut te les rendre."],
@@ -485,110 +348,30 @@ const LEX=[
  ["ETF Bitcoin","Un fonds coté en bourse qui suit le prix du bitcoin. On l'achète comme une action, sans détenir soi-même de crypto."],
  ["MiCA","Le règlement européen qui encadre les émetteurs et les plateformes crypto. Sans agrément MiCA, une plateforme ne peut plus servir de clients dans l'Union."]];
 
-const MONTHS=["Les bases : blockchain, bitcoin et wallets","Acheter et stocker en sécurité","Ethereum, stablecoins et DeFi","Lire le marché : cycles, halving, ETF","Les risques : levier, liquidations, arnaques","Régulation et fiscalité en France"];
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>Math.round(n).toLocaleString('fr-FR')+' €';
 if(CT&&ED&&!ED.date)ED.date=CT.date;
 const humeurFg=v=>v<25?'peur extrême':v<45?'peur':v<=55?'neutre':v<=75?'cupidité':'cupidité extrême';
 const dateLong=new Date(ED.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2400);}
-
-// ---------- Demo account, kept on this device only ----------
-let mem=null;
-const SB=window.supabase?window.supabase.createClient('https://cxdcmaguipvztmctxkkh.supabase.co','sb_publishable_hRiEUv_4zV-tsojFGQTfMw_yaF0acgF'):null;
-// shortcut: l'offre reste réservée au mode propriétaire tant que Stripe est en mode test ; passer OUVERT à true au passage en mode réel.
-const OUVERT=false;
-// Mode propriétaire : ouvrir une fois le site avec le lien secret #proprio-49a574b77bd6 active la version complète (abonné + démo) sur CET appareil uniquement.
-const OWNER_KEY='ct-owner';
-(()=>{try{if(location.hash==='#proprio-49a574b77bd6'){localStorage.setItem(OWNER_KEY,'1');history.replaceState(null,'',location.pathname);}
-  if(location.hash==='#proprio-off'){localStorage.removeItem(OWNER_KEY);history.replaceState(null,'',location.pathname);}}catch(e){}})();
-const OWNER=(()=>{try{return localStorage.getItem(OWNER_KEY)==='1';}catch(e){return false;}})();
-const PUBLIC=!OWNER&&!OUVERT;
-document.body.classList.toggle('owner',!PUBLIC);
-const getU=()=>PUBLIC?null:mem;
-// shortcut: les leçons faites sont gardées sur l'appareil ; à passer dans Supabase si les abonnés changent souvent d'appareil.
-const doneKey=id=>'ct-done-'+id;
-const setU=(v,silent)=>{if(!v){mem=null;if(SB)SB.auth.signOut();}else{mem=v;try{localStorage.setItem(doneKey(v.id),JSON.stringify(v.done||[]));}catch(e){}}silent?renderMenu(page):refresh();};
-const jour=d=>{const x=new Date(d);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate());};
-async function chargerPremium(a){
-  const [ed,le]=await Promise.all([SB.from('ct_editions').select('premium').eq('date',ED.date).maybeSingle(),SB.from('ct_lecons').select('id,mois,ordre,data').order('mois').order('ordre')]);
-  LECONS=(le.data||[]).map(r=>({...r.data,id:r.id,mois:r.mois}));
-  // Parcours personnel : leçon 1 le jour du premier paiement, puis une de plus chaque jour.
-  RANG=Math.max(1,Math.min(LECONS.length,Math.floor((jour(Date.now())-jour(a.debut||Date.now()))/864e5)+1));
-  PREMIUM={analyse:ed.data?.premium?.analyse||{titre:"L'analyse du jour arrive",ps:["L'édition abonné est publiée chaque matin vers 6 h 30. Reviens un peu plus tard."]},
-    agenda:ed.data?.premium?.agenda?.length>1?ed.data.premium.agenda:VIDE.agenda,
-    lecon:LECONS[RANG-1]||{...VIDE.lecon,titre:'Ta première leçon arrive demain matin'}};}
-async function charger(){if(!SB){mem=null;refresh();return;}
-  const {data:{session}}=await SB.auth.getSession();
-  if(!session){mem=null;PREMIUM=VIDE;refresh();return;}
-  const us=session.user,{data:a}=await SB.from('ct_abonnes').select('*').eq('user_id',us.id).maybeSingle();
-  const premium=!!a&&['active','trialing','past_due'].includes(a.statut);
-  let done=[];try{done=JSON.parse(localStorage.getItem(doneKey(us.id))||'[]');}catch(e){}
-  mem={id:us.id,prenom:us.user_metadata?.prenom||us.email.split('@')[0],email:us.email,premium,since:us.created_at,done,abo:a||{}};
-  if(premium)await chargerPremium(a);else PREMIUM=VIDE;
-  refresh();}
-
-function signupForm(prefix){return `<form class="form" id="${prefix}Form" novalidate>
-  <label for="${prefix}Prenom">Prénom<input type="text" id="${prefix}Prenom" autocomplete="given-name" required></label>
-  <label for="${prefix}Email">Email<input type="email" id="${prefix}Email" autocomplete="email" required></label>
-  <p class="err" id="${prefix}Err" hidden></p>
-  <button class="btn lime" type="submit">Recevoir mon lien de connexion</button>
-  <p class="fine" style="margin:0">Pas de mot de passe : on t'envoie un lien par mail. Il sert aussi à te reconnecter.</p></form>`;}
-function bindSignup(prefix,then){const f=$(prefix+'Form');if(!f)return;f.onsubmit=e=>{e.preventDefault();
-  const p=$(prefix+'Prenom').value.trim(),m=$(prefix+'Email').value.trim(),er=$(prefix+'Err');
-  if(!p){er.hidden=false;er.textContent='Indique ton prénom.';$(prefix+'Prenom').focus();return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){er.hidden=false;er.textContent='Cette adresse email ne semble pas valide. Vérifie-la.';$(prefix+'Email').focus();return;}
-  const b=f.querySelector('button');b.disabled=true;
-  SB.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,data:{prenom:p}}}).then(({error})=>{b.disabled=false;er.hidden=false;
-    er.textContent=error?'L\'envoi a échoué. Réessaie dans une minute.':`C'est envoyé, ${p} : ouvre le lien reçu à ${m} sur cet appareil.`;if(!error)er.style.color='var(--gold)';});};}
-
-// ---------- Abonnement : paiement Stripe via la fonction ct-paiement ----------
-function openModal(html){$('mBox').innerHTML=`<button class="x" id="mx" aria-label="Fermer">×</button>`+html;$('modal').hidden=false;$('mx').onclick=closeModal;setTimeout(()=>($('mBox').querySelector('input,button.btn')||$('mx')).focus(),30);}
-function closeModal(){$('modal').hidden=true;}
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeMenu();}});
-function subscribe(){if(PUBLIC)return;const u=getU();
-  if(!u){openModal(`<span class="tag">Étape 1 sur 2</span><h3 id="mTitle">Crée ton compte</h3>${signupForm('m')}`);bindSignup('m',subscribe);return;}
-  if(u.premium){location.hash='premium';closeModal();return;}
-  openModal(`<span class="tag">Étape 2 sur 2</span><h3 id="mTitle">Cryptotidien+</h3>
-    <div><div class="line"><span>Abonnement mensuel</span><b>2,99 € / mois</b></div><div class="line"><span>Engagement</span><b>Aucun</b></div><div class="line" style="border:0"><span>Compte</span><b>${esc(u.email)}</b></div></div>
-    <label class="fine" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mRen" style="margin-top:4px">Je demande l'accès immédiat à Cryptotidien+ et je renonce à mon droit de rétractation de 14 jours.</label>
-    <p class="fine" style="margin:0">En t'abonnant, tu acceptes les <a href="cgv.html" target="_blank" rel="noopener">conditions de vente</a>. Paiement sécurisé par Stripe, résiliable à tout moment depuis ton compte.</p>
-    <p class="err" id="mErr" hidden></p>
-    <button class="btn lime" id="mGo">Payer 2,99 € / mois</button>`);
-  $('mGo').onclick=async()=>{const er=$('mErr');if(!$('mRen').checked){er.hidden=false;er.textContent='Coche la case pour continuer.';return;}
-    $('mGo').disabled=true;const {data}=await SB.functions.invoke('ct-paiement',{body:{renonce:true}});
-    if(data?.url){location.href=data.url;return;}$('mGo').disabled=false;er.hidden=false;er.textContent="Le paiement n'a pas pu s'ouvrir. Réessaie dans un instant.";};}
-
 // ---------- Menu ----------
 function closeMenu(){$('menu').hidden=true;$('mbtn').setAttribute('aria-expanded','false');}
 $('mbtn').onclick=()=>{const m=$('menu');m.hidden=!m.hidden;$('mbtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('a').focus();};
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#mbtn'))closeMenu();});
-function renderMenu(page){if(PUBLIC){const link=(h,t,s,p)=>`<a href="${h}" ${p===page?'aria-current="page"':''}>${t}${s?`<small>${s}</small>`:''}</a>`;
-  $('menu').innerHTML=link('#','Accueil','','home')+link('#actus','Actus du jour','4 articles')+link('#cours','Le bitcoin','matin après matin')+link('#simulateur','Simulateur','gratuit')+link('#lexique','Lexique','gratuit')+'<div class="sep"></div>'+link('https://www.instagram.com/cryptotidien/','Instagram','@cryptotidien')+link('mentions-legales.html','Mentions légales','');$('mav').innerHTML='';$('mlabel').textContent='Menu';return;}
-  const u=getU();
-  const link=(h,t,s,p)=>`<a href="${h}" ${p===page?'aria-current="page"':''}>${t}${s?`<small>${s}</small>`:''}</a>`;
-  $('menu').innerHTML=(u?`<div class="who">Connecté : <b style="color:var(--paper)">${esc(u.prenom)}</b> <span class="tag ${u.premium?'':'free'}">${u.premium?'Abonné':'Gratuit'}</span></div>`:'')+
-    link('#','Accueil','', 'home')+(u&&u.premium?link('#dash','Mes indicateurs','du jour'):'')+link('#actus','Actus du jour','4 articles')+link('#cours','Le bitcoin','matin après matin')+link('#premium','Espace abonné',u&&u.premium?'Leçon du jour':'','premium')+link('#outils','Outils abonnés','4 outils','outils')+
-    link('#simulateur','Simulateur','gratuit')+link('#lexique','Lexique','gratuit')+'<div class="sep"></div>'+
-    (OWNER?'<a href="#proprio-off" onclick="setTimeout(()=>location.reload(),50)">Quitter le mode propriétaire<small>cet appareil</small></a>':'')+(u?link('#compte','Mon compte','','compte')+'<button class="btn ghost sm logoutBtn" data-logout>Se déconnecter</button>':link('#inscription','Créer un compte','gratuit'));
-  $('mav').innerHTML=u?`<span class="av">${esc(u.prenom[0].toUpperCase())}</span>`:'';$('mlabel').textContent=u?u.prenom:'Menu';}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+function renderMenu(page){const link=(h,t,s,p)=>`<a href="${h}" ${p===page?'aria-current="page"':''}>${t}${s?`<small>${s}</small>`:''}</a>`;
+  $('menu').innerHTML=link('#','Accueil','','home')+link('#actus','Actus du jour')+link('#cours','Le bitcoin','matin après matin')+link('#indicateurs','Indicateurs du matin','','indicateurs')+link('#outils','Outils','','outils')+link('#simulateur','Simulateur de levier')+link('#lexique','Lexique')+'<div class="sep"></div>'+link('https://www.instagram.com/cryptotidien/','Instagram','@cryptotidien')+link('mentions-legales.html','Mentions légales');}
 
 // ---------- Renderers ----------
 const numsHTML=()=>ED.chiffres.map(c=>{const [,v,plus]=/^(.*?)(?:\s*\((.*)\))?$/.exec(c.valeur);
   return `<div><dt>${esc(c.label)}</dt><dd><b>${esc(v)}</b>${plus?esc(plus)+'<br>':''}<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source)}</a></dd></div>`;}).join('');
-const artHTML=(a,i)=>`<article class="art" id="art${i+1}"><h3><i>${i+1}</i>${esc(a.titre)}</h3><div><p>${esc(a.resume)}</p><p class="why"><b>Pourquoi c'est important</b>${esc(a.pourquoi)}</p><p class="src">Sources : ${a.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nom)}</a>`).join(', ')}</p></div></article>`;
-const monthsHTML=u=>{const cur=u&&u.premium?PREMIUM.lecon.mois-1:-1;return MONTHS.map((m,i)=>`<div class="${i===cur?'on':''}"><b>Mois ${i+1}</b>${esc(m)}</div>`).join('');};
-
+const artHTML=(a,i)=>`<article class="art" id="art${i+1}"><h3>${esc(a.titre)}</h3><div><p>${esc(a.resume)}</p><p class="why"><b>Pourquoi c'est important</b>${esc(a.pourquoi)}</p><p class="src">Sources : ${a.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nom)}</a>`).join(', ')}</p></div></article>`;
 function fgSVG(v){const a=Math.PI*(1-v/100),r=80,cx=100,cy=96,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);
   const seg=(f,t,c)=>{const a1=Math.PI*(1-f/100),a2=Math.PI*(1-t/100);return `<path d="M${cx+r*Math.cos(a1)} ${cy-r*Math.sin(a1)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a2)} ${cy-r*Math.sin(a2)}" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="butt"/>`;};
   return `<svg viewBox="0 0 200 112" role="img" aria-label="Jauge peur et cupidité : ${v} sur 100">${seg(0,24.5,'#FF6B6B')}${seg(25.5,44.5,'#FF9F5A')}${seg(45.5,54.5,'#A0A0B8')}${seg(55.5,74.5,'#9BE15D')}${seg(75.5,100,'#C6FF3D')}
   <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#F5F5F7" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#F5F5F7"/>
   <text x="18" y="110" fill="#A0A0B8" font-size="10">Peur extrême</text><text x="182" y="110" fill="#A0A0B8" font-size="10" text-anchor="end">Cupidité</text></svg>`;}
-function renderDash(u){const I=IND,L=PREMIUM.lecon,n=(u.done||[]).length,done=(u.done||[]).includes(L.id);
-  $('dDate').textContent='Cryptotidien+ · '+dateLong;
+function renderIndicateurs(){const I=IND;
   const src=(t,url)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
   const card=c=>`<div class="glass ind"><small>${esc(c.l)}</small><b>${esc(c.v)}</b><span class="d ${c.t==='up'?'up':c.t==='dn'?'dn':'nt'}">${esc(c.d)}</span><p>${esc(c.x)}</p>${src(c.src,c.url)}</div>`;
   const alt=(100-I.dom.btc-I.dom.eth).toFixed(1).replace('.',',');
@@ -600,91 +383,17 @@ function renderDash(u){const I=IND,L=PREMIUM.lecon,n=(u.done||[]).length,done=(u
      <div class="domk"><span style="--c:var(--gold)">Bitcoin ${String(I.dom.btc).replace('.',',')} %</span><span style="--c:#8B5CFF">Ether ≈ ${String(I.dom.eth).replace('.',',')} % (estimé)</span><span style="--c:var(--line)">Le reste ≈ ${alt} %</span></div>
      <p>La part du bitcoin dans tout le marché. Quand elle monte, les investisseurs se replient sur la crypto jugée la plus solide.</p>${src(I.dom.src,I.dom.url)}</div>`
     +I.cards.slice(2).map(card).join('')
-    +`<div class="glass ind full"><small>${esc(I.yrLabel)}</small><div class="yr">${I.yr.map(([k,v])=>`<div><span>${esc(k)}</span><em><i style="width:${Math.abs(v)*2}%;background:var(--down)"></i></em><span style="color:var(--down)">${String(v).replace('.',',')} %</span></div>`).join('')}</div>
+    +`<div class="glass ind full"><small>${esc(I.yrLabel)}</small><div class="yr">${I.yr.map(([k,v])=>[k,v,v<0?'var(--down)':'var(--up)']).map(([k,v,c])=>`<div><span>${esc(k)}</span><em><i style="width:${Math.min(100,Math.abs(v)*2)}%;background:${c}"></i></em><span style="color:${c}">${String(v).replace('.',',')} %</span></div>`).join('')}</div>
      <p>Le recul de long terme. Utile pour garder la perspective quand une journée fait parler.</p>${src(I.yrSrc.src,I.yrSrc.url)}</div>`;
-  $('dNote').textContent=I.maj;
-  const wk=Array.from({length:7},(_,i)=>`<i class="${i<Math.min(7,n)?'on':''}"></i>`).join('');
-  $('dDay').innerHTML=`<div class="glass"><div class="eyebrow">Leçon du jour</div><h3>${esc(L.titre)}</h3><p class="fine" style="margin:0">${L.points.length} points clés et ${L.quiz.length} questions · environ 1 minute.</p>
-     <div class="streak" aria-label="${Math.min(7,n)} leçons validées sur 7">${wk}</div><p class="fine" style="margin:0">${n} leçon${n>1?'s':''} validée${n>1?'s':''} · mois ${L.mois} : ${esc(MONTHS[L.mois-1])}</p>
-     <div><a class="btn lime sm" href="#premium">${done?'Revoir la leçon':'Faire la leçon et le quiz'}</a></div></div>
-   <div class="glass"><div class="eyebrow">À surveiller</div><div class="next">${esc(I.prochain.quand)}</div><p style="margin:0">${esc(I.prochain.quoi)}</p><p class="fine" style="margin:0">Ensuite : ${esc(PREMIUM.agenda[1][0])}, ${esc(PREMIUM.agenda[1][1].charAt(0).toLowerCase()+PREMIUM.agenda[1][1].slice(1))}</p><div style="margin-top:auto"><a class="btn ghost sm" href="#premium">Tout l'agenda →</a></div></div>
-   <div class="glass"><div class="eyebrow">L'analyse</div><h3>${esc(PREMIUM.analyse.titre)}</h3><p class="fine" style="margin:0">${esc(PREMIUM.analyse.ps[1])}</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#premium">Lire l'analyse</a><a class="btn ghost sm" href="#actus">Les 4 actus</a></div></div>`;}
-function renderHome(){const u=getU();const prem=!!(u&&u.premium);document.body.classList.toggle('isPrem',prem);
-  $('hEye').textContent=dateLong;
-  $('hTitle').innerHTML=prem?`Bonjour ${esc(u.prenom)}, humeur du marché ce matin : ${esc(IND.humeur)}.`:"On lit tout. On te résume l'essentiel en 4 infos.";
-  $('hLead').textContent=prem?IND.accroche:'Chaque info est vérifiée dans au moins deux sources. Aucune promesse de gains.';
-  if(prem)renderDash(u);
-  $('heroCta').innerHTML=prem?`<a class="btn lime" href="#dash">Mes indicateurs</a><a class="btn ghost" href="#premium">Ma leçon du jour</a><button class="btn ghost" data-logout>Se déconnecter</button>`:'';
-  $('offerCta').innerHTML=u&&u.premium?`<a class="btn lime" href="#premium">Accéder à mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`;
-  $('monthsHome').innerHTML=monthsHTML(u);
-  const s=$('signupHome');
-  if(u){s.innerHTML=`<div class="side"><span class="tag ${u.premium?'':'free'}" style="align-self:flex-start">${u.premium?'Abonné Cryptotidien+':'Compte gratuit'}</span><h2>Content de te revoir, ${esc(u.prenom)}.</h2><p class="lead">${u.premium?'Ta leçon du jour et son quiz t\'attendent dans ton espace abonné.':'Passe à Cryptotidien+ pour ton tableau de bord du matin, une leçon par jour, les outils exclusifs et ton parcours sur 6 mois.'}</p></div>
-    <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">${u.premium?`<a class="btn lime" href="#premium">Ouvrir mon espace abonné</a>`:`<button class="btn lime" data-sub>Je m'abonne · 2,99 € / mois</button>`}<a class="btn ghost" href="#compte">Mon compte</a></div>`;}
-  else{s.innerHTML=`<div class="side"><span class="eyebrow">Gratuit</span><h2>Crée ton compte.</h2><p class="lead">Le résumé chaque matin, le simulateur et le lexique. Tu pourras passer à Cryptotidien+ quand tu veux.</p></div><div>${signupForm('h')}</div>`;bindSignup('h');}
-}
-let qi=0,score=0;
-function renderPremium(){const u=getU(),on=u&&u.premium,L=PREMIUM.lecon,done=on&&(u.done||[]).includes(L.id);
-  $('prSub').textContent=`Édition du ${dateLong}. ${ED.titre}.`;
-  const body=`<div class="pgrid">
-    <div class="glass"><div class="eyebrow">L'analyse du jour</div><h3 style="margin:10px 0 12px">${esc(PREMIUM.analyse.titre)}</h3>${PREMIUM.analyse.ps.map(p=>`<p style="margin:0 0 12px;max-width:66ch">${esc(p)}</p>`).join('')}<a class="btn ghost sm" href="#actus">Les 4 actus en détail →</a></div>
-    <div class="glass"><div class="eyebrow">À surveiller</div><ul class="agenda">${PREMIUM.agenda.map(([d,t])=>`<li><b>${esc(d)}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
-  </div>
-  <div class="glass" style="padding:30px;margin-top:14px" id="lesson">
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div class="eyebrow">Leçon ${on&&RANG?RANG:1} sur ${NB_LECONS} · mois ${L.mois}</div><span class="tag ${done?'':'free'}">${done?'Leçon validée':'1 minute'}</span></div>
-    <h3 style="margin-top:10px">${esc(L.titre)}</h3>
-    <ol class="points">${L.points.map(([t,x])=>`<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>
-    <div class="quiz" id="quizBox"></div>
-    ${on&&RANG>1?`<details style="margin-top:18px"><summary class="fine">Revoir une leçon précédente</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${LECONS.slice(0,RANG).map((x,i)=>`<button class="btn ghost sm" data-lecon="${i}">${i+1}. ${esc(x.titre)}</button>`).join('')}</div></details>`:''}
-  </div>
-  <div class="glass" style="padding:30px;margin-top:14px">
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><div class="eyebrow">Ton parcours sur 6 mois</div><span class="fine" id="progTxt"></span></div>
-    <div class="prog" style="margin:14px 0 16px"><i id="progBar" style="width:0"></i></div>
-    <div class="months">${monthsHTML(u)}</div>
-  </div>`;
-  if(on){$('prTitle').textContent=`Bonjour ${u.prenom}, voici ton édition complète`;$('prBody').innerHTML=body;qi=0;score=0;quiz();progress();}
-  else{$('prTitle').textContent="L'édition complète";
-    $('prBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Les indicateurs du matin, l'analyse, la leçon et son quiz, les outils exclusifs et ton parcours de 6 mois.</p><div class="price" style="margin:0"><b style="font-size:40px">2,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;}
-}
-function progress(){const u=getU();const n=(u.done||[]).length;$('progBar').style.width=Math.min(100,n/NB_LECONS*100)+'%';$('progTxt').textContent=`${n} leçon${n>1?'s':''} validée${n>1?'s':''} sur ${NB_LECONS} · mois ${PREMIUM.lecon.mois} : ${MONTHS[PREMIUM.lecon.mois-1]}`;}
-function quiz(){const Q=PREMIUM.lecon.quiz,b=$('quizBox');if(!b)return;
-  if(qi>=Q.length){const u=getU(),id=PREMIUM.lecon.id;if(id&&!(u.done||[]).includes(id)){setU({...u,done:[...(u.done||[]),id]},true);const tg=document.querySelector('#lesson .tag');if(tg){tg.textContent='Leçon validée';tg.classList.remove('free');}}
-    b.innerHTML=`<div class="dots">${Q.map(()=>'<i class="on"></i>').join('')}</div><h4>${score} sur ${Q.length}. ${score===Q.length?'Leçon validée sans faute !':'Leçon validée. Relis les points ci-dessus pour bien retenir.'}</h4><div><button class="btn ghost sm" id="again">Refaire le quiz</button></div>`;
-    $('again').onclick=()=>{qi=0;score=0;quiz();};progress();return;}
-  const q=Q[qi];
-  b.innerHTML=`<div class="dots">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div><h4>Quiz · ${esc(q.q)}</h4><div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="fine" id="expl" hidden></p><div><button class="btn lime sm" id="next" hidden>${qi===Q.length-1?'Valider la leçon':'Question suivante'}</button></div>`;
-  b.querySelector('.opts').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i;
-    b.querySelectorAll('.opts button').forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('good');});
-    if(i===q.a)score++;else t.classList.add('bad');const ex=$('expl');ex.hidden=false;ex.textContent=(i===q.a?'Exact. ':'Pas tout à fait. ')+q.e;$('next').hidden=false;$('next').focus();};
-  $('next').onclick=()=>{qi++;quiz();};}
-function renderCompte(){const u=getU(),el=$('acct');
-  if(!u){el.innerHTML=`<div class="glass signup"><div class="side"><span class="eyebrow">Mon compte</span><h2>Tu n'as pas encore de compte.</h2><p class="lead">Crée-le en 10 secondes.</p></div><div>${signupForm('c')}</div></div>`;bindSignup('c');return;}
-  const since=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});const n=(u.done||[]).length;
-  el.innerHTML=`<div class="head"><div class="eyebrow">Mon compte</div><h2>${esc(u.prenom)}</h2><p class="lead">${esc(u.email)}</p></div>
-  <div class="pgrid"><div class="glass">
-    <div class="line"><span>Formule</span><b>${u.premium?'Cryptotidien+ · 2,99 € / mois':'Gratuit'}</b></div>
-    <div class="line"><span>Membre depuis</span><b>${since(u.since)}</b></div>
-    <div class="line" style="border:0"><span>Leçons validées</span><b>${n}</b></div>
-    <div class="cta" style="margin-top:18px">${u.premium?`<a class="btn lime" href="#premium">Mon espace abonné</a>${u.abo.resiliation?`<button class="btn ghost" id="unsub" data-a="reprendre">Reprendre mon abonnement</button>`:`<button class="btn ghost" id="unsub" data-a="resilier">Résilier</button>`}`:`<button class="btn lime" data-sub>Passer à Cryptotidien+</button>`}<button class="btn ghost" id="logout">Se déconnecter</button><button class="btn ghost" id="delAcct">Supprimer mon compte</button></div>
-  </div><div class="glass"><p class="fine" style="margin:0">${u.premium?(u.abo.resiliation?`Abonnement résilié : ton accès reste ouvert jusqu'au ${u.abo.fin_periode?since(u.abo.fin_periode):'terme de la période payée'}, puis il s'arrête sans autre paiement.`:`Prochain prélèvement de 2,99 € ${u.abo.fin_periode?'le '+since(u.abo.fin_periode):'dans un mois'}. Tu peux résilier quand tu veux : l'accès reste ouvert jusqu'à la fin du mois payé.`):'Ton compte gratuit te donne le résumé du matin, le simulateur et le lexique.'}</p></div></div>`;
-  const un=$('unsub');if(un)un.onclick=async()=>{un.disabled=true;const a=un.dataset.a;const {data}=await SB.functions.invoke('ct-paiement',{body:{action:a}});
-    if(data?.ok){toast(a==='resilier'?'Abonnement résilié':'Abonnement repris');await charger();}else{un.disabled=false;toast('Ça n\'a pas marché. Réessaie.');}};
-  $('logout').onclick=()=>{setU(null);toast('Tu es déconnecté');location.hash='';};
-  $('delAcct').onclick=()=>{
-    if(u.premium&&!u.abo.resiliation){toast('Résilie d\'abord ton abonnement, puis supprime ton compte.');return;}
-    if(!confirm('Supprimer ton compte ? Ton prénom, ton e-mail et ta progression seront effacés sous un mois. Les factures sont gardées 10 ans, comme la loi l\'impose.'))return;
-    const to=atob('YmVuamFtaW5qb3V5NDRAZ21haWwuY29t'),sub='Suppression de mon compte Cryptotidien',body='Bonjour,\n\nJe demande la suppression de mon compte Cryptotidien et de mes données.\n\nE-mail du compte : '+u.email+'\n\nMerci.';
-    location.href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
-    toast('Ton e-mail de demande est prêt : envoie-le pour confirmer.');};}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lecon]');if(!b)return;PREMIUM={...PREMIUM,lecon:LECONS[+b.dataset.lecon]};renderPremium();$('lesson').scrollIntoView({behavior:'smooth'});});
+  $('dNote').textContent=I.maj;}
 
-
-// ---------- Outils abonnés ----------
+// ---------- Outils ----------
 const nf=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('fr-FR',{maximumFractionDigits:d}):'—';
 const num=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return Number.isFinite(x)?x:0;};
 const FLAGS=["On te promet un rendement garanti ou « sans risque ».","On te presse : offre limitée, bonus qui expire dans quelques heures.","On te demande ta phrase de récupération ou tes clés privées.","Le contact est venu de toi par un inconnu (DM, groupe Telegram, appli de rencontre).","Les gains passent surtout par le parrainage de nouveaux membres.","La plateforme n'apparaît pas dans les registres de l'AMF (agrément MiCA).","Impossible de retirer sans payer d'abord des « frais » ou une « taxe ».","L'équipe est anonyme et le site existe depuis quelques semaines."];
-function renderOutils(){const u=getU(),on=u&&u.premium,P=IND.prix,eu=P.BTC/P.EURUSD;
+function renderOutils(){const P=IND.prix,eu=P.BTC/P.EURUSD;
   $('otSub').textContent=`Cours utilisés : relevés du ${dateLong} au matin (${P.src}). Résultats indicatifs, pas un conseil en investissement ni un conseil fiscal.`;
-  const body=`<div class="tools">
+  $('otBody').innerHTML=`<div class="tools">
   <div class="glass tool" id="t-conv"><div class="hd"><span class="tico">⇄</span><div><h3>Convertisseur</h3><p class="fine">Au cours du matin.</p></div></div>
     <div class="tin"><label>Montant<input id="cvA" inputmode="decimal" value="0,05"></label><label>Devise<select id="cvF"><option>BTC</option><option>ETH</option><option>EUR</option><option>USD</option></select></label></div>
     <div class="tres" id="cvR"></div></div>
@@ -702,8 +411,6 @@ function renderOutils(){const u=getU(),on=u&&u.premium,P=IND.prix,eu=P.BTC/P.EUR
     <div class="verdict ok" id="scV"></div>
     <p class="fine">Vérifie toujours une plateforme sur la liste blanche et la liste noire de l'AMF (amf-france.org) avant d'envoyer de l'argent.</p></div>
   </div>`;
-  if(!on){$('otBody').innerHTML=`<div class="locked"><div class="blur" aria-hidden="true">${body}</div><div class="gate"><div class="glass"><span class="tag" style="align-self:flex-start">Cryptotidien+</span><h3>Réservé aux abonnés</h3><p class="lead">Convertisseur, prix de revient, estimation d'impôt et détecteur d'arnaque, mis à jour avec les cours de chaque matin.</p><div class="price" style="margin:0"><b style="font-size:40px">2,99 €</b><span>/ mois, sans engagement</span></div><button class="btn lime" data-sub>Je m'abonne</button>${u?'':'<a class="btn ghost" href="#inscription">Créer d\'abord un compte gratuit</a>'}</div></div></div>`;return;}
-  $('otBody').innerHTML=body;
   // converter
   const rate={BTC:eu,ETH:P.ETH/P.EURUSD,EUR:1,USD:1/P.EURUSD};
   const conv=()=>{const a=num($('cvA').value),f=$('cvF').value,e=a*rate[f];
@@ -734,21 +441,19 @@ function renderOutils(){const u=getU(),on=u&&u.premium,P=IND.prix,eu=P.BTC/P.EUR
 // ---------- Router (plain #name hashes) ----------
 let page='home';
 function route(){const h=decodeURIComponent(location.hash.slice(1));let p='home',art=null;
-  if(h==='actus'||/^actus-\d$/.test(h)){art=h.split('-')[1]||null;}else if(!PUBLIC&&(h==='premium'||h==='premium-paye'||h==='compte'))p=h.split('-')[0];else if(!PUBLIC&&(h==='outils'||/^outils-[a-z]+$/.test(h))){p='outils';art=h.split('-')[1]||null;}
+  if(h==='actus'||/^actus-\d$/.test(h)){art=h.split('-')[1]||null;}else if(h==='indicateurs')p=h;else if(h==='outils'||/^outils-[a-z]+$/.test(h)){p='outils';art=h.split('-')[1]||null;}
   const changed=p!==page;page=p;
   document.querySelectorAll('[data-page]').forEach(m=>m.hidden=m.dataset.page!==p);
-  closeMenu();refresh();
+  closeMenu();renderMenu(p);
+  if(changed&&p==='indicateurs')renderIndicateurs();if(changed&&p==='outils')renderOutils();
   const target=art?(p==='outils'?$('t-'+art):$('art'+art)):(p==='home'&&h?(h==='actus'?$('resume'):$(h)):null);
   if(target)setTimeout(()=>target.scrollIntoView({behavior:changed?'auto':'smooth'}),changed?60:0);else if(changed)scrollTo(0,0);
   if(changed){const pg=document.querySelector(`[data-page="${p}"]`);pg.classList.remove('page');void pg.offsetWidth;pg.classList.add('page');}}
-function refresh(){renderMenu(page);if(page==='home')renderHome();if(page==='premium')renderPremium();if(page==='compte')renderCompte();if(page==='outils')renderOutils();}
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{if(e.target.closest('[data-sub]')){e.preventDefault();subscribe();}});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-logout]'))return;e.preventDefault();closeMenu();setU(null);toast('Tu es déconnecté');if(location.hash)location.hash='';else route();scrollTo(0,0);});
 // ---------- Static home blocks ----------
-$('nums').innerHTML=numsHTML();$('infos').innerHTML=BRIEF.map((b,i)=>`<li><a href="#actus-${i+1}"><i>${i+1}</i><span>${esc(b)}</span></a></li>`).join('');
-$('hoTitle').textContent=ED.titre;$('hoIntro').textContent=ED.intro;$('hoArts').innerHTML=ED.articles.map(artHTML).join('');
-$('hoFoT').textContent=ED.formation.titre;$('hoFoX').textContent=ED.formation.texte;$('hoWarn').textContent=ED.avertissement;
+$('nums').innerHTML=numsHTML();$('infos').innerHTML=BRIEF.map((b,i)=>`<li><a href="#actus-${i+1}"><span>${esc(b)}</span><i>→</i></a></li>`).join('');
+$('hEye').textContent=dateLong;$('hTitle').textContent=ED.titre;$('hoIntro').textContent=ED.intro;$('hoArts').innerHTML=ED.articles.map(artHTML).join('');
+$('agQuand').textContent=IND.prochain.quand;$('agQuoi').textContent=IND.prochain.quoi;$('hoWarn').textContent=ED.avertissement;
 $('cards').innerHTML=LEX.map(([t,x])=>`<div><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('');
 function sim(){const mise=+$('sMise').value,lev=+$('sLev').value,drop=+$('sDrop').value;
   const pos=mise*lev,seuil=100/lev,liq=lev>1&&drop>=seuil,loss=Math.min(mise,pos*drop/100),f=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
@@ -781,11 +486,6 @@ function sim(){const mise=+$('sMise').value,lev=+$('sLev').value,drop=+$('sDrop'
   lire();new ResizeObserver(dessiner).observe(svg);dessiner();})();
 
 route();
-// Compte : session Supabase (lien reçu par mail), puis abonnement et contenu abonné.
-if(SB){SB.auth.onAuthStateChange(ev=>{if(ev!=='INITIAL_SESSION')charger();});
-  charger().then(async()=>{if(location.hash!=='#premium-paye')return;
-    for(let k=0;k<8&&!(mem&&mem.premium);k++){await new Promise(r=>setTimeout(r,2000));await charger();} // le webhook Stripe peut mettre quelques secondes
-    toast(mem&&mem.premium?'Bienvenue dans Cryptotidien+ !':'Paiement reçu : ton accès s\'ouvre dans un instant.');});}
 </script>
 <script>
 // ---------- Le bruit : titres racoleurs inventés, rayés (caricature, aucune information réelle) ----------

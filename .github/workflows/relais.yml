@@ -74,6 +74,15 @@ jobs:
               sys.exit(0)
           with open("edition.js", "w", encoding="utf-8") as f:
               f.write(raw)
+          # Courbe du site : une ligne par matin (date, BTC, ETH, peur et cupidité, titre).
+          try:
+              h = {l[0]: l for l in json.load(open("historique.json", encoding="utf-8"))}
+              ind = data["IND"]
+              h[best_date] = [best_date, ind["prix"]["BTC"], ind["prix"]["ETH"], ind["fg"]["v"], ed["titre"]]
+              with open("historique.json", "w", encoding="utf-8") as f:
+                  f.write("[\n" + ",\n".join(json.dumps(h[k], ensure_ascii=False) for k in sorted(h)) + "\n]\n")
+          except (OSError, KeyError, ValueError) as e:
+              print("Historique non mis à jour :", e)
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write(f"EDITION_DATE={best_date}\n")
           PY
@@ -83,7 +92,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add edition.js
+          git add edition.js historique.json
           git commit -m "Édition du ${EDITION_DATE}"
           git push
 

@@ -5,7 +5,6 @@ SITE = sys.argv[1]
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), functools.partial(http.server.SimpleHTTPRequestHandler, directory=SITE))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:8765/"
-LIB = open("/tmp/sbjs/package/dist/umd/supabase.js").read()
 hier = time.strftime("%Y-%m-%dT08:00:00Z", time.gmtime(time.time() - 86400))
 LECONS = [{"id": f"m1-l{i}", "mois": 1, "ordre": i, "data": {"titre": f"Leçon numéro {i}", "points": [["Point", "Texte"]], "quiz": [{"q": "Q?", "o": ["a", "b", "c"], "a": 0, "e": "car"}] * 3}} for i in (1, 2, 3)]
 PREM = {"analyse": {"titre": "Analyse secrète du jour", "ps": ["p1", "p2"]}, "agenda": [["Lun", "x"], ["Mar", "y"]]}
@@ -16,7 +15,6 @@ def run(statut, owner=True):
         b = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = b.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(body=LIB, content_type="application/javascript"))
         def sb(r):
             u = r.request.url; calls.append(u)
             one = "vnd.pgrst.object" in (r.request.headers.get("accept") or "")
@@ -34,6 +32,9 @@ def run(statut, owner=True):
         pg.evaluate("s=>localStorage.setItem('sb-cxdcmaguipvztmctxkkh-auth-token',JSON.stringify(s))", sess)
         pg.goto(URL); pg.wait_for_timeout(800)
         out = {"errs": errs, "html_home": pg.inner_text("body"), "calls": calls, "ls": pg.evaluate("Object.keys(localStorage)")}
+        out["infos"] = pg.locator("#infos a").count(); out["cours"] = pg.inner_text("#coPrix")
+        pg.evaluate("()=>{const r=document.getElementById('jours');r.value=0;r.dispatchEvent(new Event('input'))}"); out["cours0"] = pg.inner_text("#coPrix")
+        out["coupe"] = pg.evaluate(r"()=>/\d [$€%]/.test(document.getElementById('resume').textContent)")
         if owner:
             pg.goto(URL + "#premium"); pg.wait_for_timeout(600)
             out["premium"] = pg.inner_text("#prBody")
@@ -55,5 +56,7 @@ assert "Coche la case" in n["sans_case"] and n["apres_paiement"].endswith("?stri
 p = run("active", owner=False)
 assert not p["errs"], p["errs"]
 assert "2,99" not in p["html_home"] and "bonjour benjamin" not in p["html_home"].lower(), "offre visible au public avant l'ouverture"
+assert p["infos"] == 4 and p["cours"] != p["cours0"], "4 infos ou courbe des matins absentes"
+assert not p["coupe"], "un prix peut se couper en fin de ligne"
 print("ok")
 srv.shutdown()
